@@ -65,6 +65,50 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 #error-panel h2 { font-size: 20px; }
 #error-detail, #operation-response { max-height: 560px; overflow: auto; white-space: pre-wrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+:root {
+  --tok-key: #3646a6; --tok-string: #1d6b35; --tok-number: #a3460c; --tok-literal: #8b2c8f;
+  --tok-keyword: #3646a6; --tok-function: #0e6471; --tok-identifier: #0e6471; --tok-parameter: #8b2c8f;
+}
+:root[data-theme="dark"] {
+  --tok-key: #b6bfff; --tok-string: #9fdc9a; --tok-number: #f5b27a; --tok-literal: #f0a6e8;
+  --tok-keyword: #b6bfff; --tok-function: #84d6d6; --tok-identifier: #84d6d6; --tok-parameter: #f0a6e8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tok-key: #b6bfff; --tok-string: #9fdc9a; --tok-number: #f5b27a; --tok-literal: #f0a6e8;
+    --tok-keyword: #b6bfff; --tok-function: #84d6d6; --tok-identifier: #84d6d6; --tok-parameter: #f0a6e8;
+  }
+}
+/* Token colors meet WCAG AA (4.5:1) on both --panel and --code in light and dark themes.
+   Only color changes: weight or style changes could misalign the editor overlay. */
+.tok-key { color: var(--tok-key); }
+.tok-string { color: var(--tok-string); }
+.tok-number { color: var(--tok-number); }
+.tok-literal { color: var(--tok-literal); }
+.tok-keyword { color: var(--tok-keyword); }
+.tok-function { color: var(--tok-function); }
+.tok-identifier { color: var(--tok-identifier); }
+.tok-parameter { color: var(--tok-parameter); }
+.tok-comment, .tok-punctuation { color: var(--muted); }
+/* Highlighted editors: transparent textarea text over a highlighted <pre> with identical metrics. */
+.code-field { position: relative; }
+.code-field > textarea {
+  position: relative; z-index: 1; background: transparent; color: transparent; caret-color: var(--ink);
+  white-space: pre; overflow-wrap: normal; overflow: auto;
+}
+.code-field > textarea::placeholder { color: var(--muted); }
+.code-field > textarea::selection { color: transparent; background: color-mix(in srgb, var(--accent) 32%, transparent); }
+.code-highlight {
+  position: absolute; inset: 0; max-width: none; margin: 0; padding: 9px 11px; overflow: hidden;
+  border: 1px solid transparent; border-radius: 8px; background: var(--panel); color: var(--ink);
+  font: .85rem/1.6 "Cascadia Code", Consolas, monospace; tab-size: 2; white-space: pre; pointer-events: none;
+}
+.code-highlight > code { display: block; padding: 0; border-radius: 0; background: transparent; font: inherit; }
+.code-field:has(> textarea[readonly]) > .code-highlight, .code-field:has(> .sql-editor) > .code-highlight { background: var(--code); }
+@media (forced-colors: active) {
+  .code-highlight { display: none; }
+  .code-field > textarea { color: CanvasText; background: Canvas; }
+}
 @media (max-width: 1100px) {
   .play-layout { grid-template-columns: 230px minmax(0, 1fr); gap: 18px; }
   .play-header { gap: 16px; }
@@ -93,3 +137,48 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   .play-shell { padding: 0; }
   .data-grid { max-height: none; overflow: visible; }
 }
+/* IG-style element tree for StructureDefinitions. Connector rails are absolutely positioned in the name cell
+   so they span the full row height, whatever the description wraps to. */
+#artifact-tree-section h3 { margin-top: 8px; }
+.tree-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; margin: 10px 0 4px; }
+.element-tree table { font-size: .85rem; line-height: 1.5; }
+.element-tree caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+.element-tree th { background: var(--soft); white-space: nowrap; padding: 8px 10px; }
+.element-tree td { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.element-tree tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 45%, transparent); }
+.element-tree tbody tr:hover { background: var(--soft); }
+.element-tree td.tree-name { position: relative; white-space: nowrap; font-family: "Cascadia Code", Consolas, monospace; }
+.tree-rail, .tree-joint, .tree-stem { position: absolute; width: 0; border-left: 1px solid var(--control-line); }
+.tree-rail { top: 0; bottom: 0; }
+.tree-joint { top: 0; bottom: 0; }
+.tree-joint-end { bottom: auto; height: 16px; }
+.tree-joint::after { content: ""; position: absolute; top: 16px; left: 0; width: 12px; border-top: 1px solid var(--control-line); }
+.tree-stem { top: 22px; bottom: 0; }
+.tree-icon { position: absolute; top: 10px; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--accent); }
+.tree-icon-root { background: var(--accent); box-shadow: 2px 2px 0 var(--soft), 2px 2px 0 1px var(--accent); }
+.tree-icon-primitive { background: var(--accent); }
+.tree-icon-type { background: var(--soft); }
+.tree-icon-element { border-radius: 50%; background: var(--panel); }
+.tree-placeholder .tree-label-name { color: var(--muted); font-style: italic; }
+.tree-removed .tree-label-name { text-decoration: line-through; }
+.tree-label-name[title] { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; cursor: help; }
+.element-tree td.tree-flags, .element-tree td.tree-card { white-space: nowrap; }
+.tree-flag { display: inline-block; margin-right: 4px; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font-size: .75rem; font-weight: 700; color: var(--accent); cursor: help; }
+.element-tree td.tree-type { white-space: nowrap; }
+.element-tree td.tree-desc { min-width: 280px; max-width: 70ch; }
+.tree-short { font-weight: 600; }
+.tree-detail { color: var(--ink); }
+.tree-label { color: var(--muted); }
+.tree-constraint[title] { cursor: help; }
+.tree-note { color: var(--muted); }
+.tree-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 400; text-decoration: underline; }
+.tree-link:hover:not(:disabled) { box-shadow: none; }
+.element-tree details.tree-more { border: 0; margin: 4px 0 0; padding: 0; }
+.element-tree details.tree-more summary { font-size: .8rem; font-weight: 600; }
+.element-tree details.tree-more p { margin: 6px 0; white-space: pre-wrap; }
+.tree-legend { margin-top: 6px; }
+@media (forced-colors: active) {
+  .tree-rail, .tree-joint, .tree-stem, .tree-joint::after { border-color: CanvasText; }
+  .tree-icon { border-color: CanvasText; background: Canvas; }
+}
+@media print { .tree-scroll { overflow: visible; } }

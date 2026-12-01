@@ -92,6 +92,31 @@ test("playground browsing loads bounded table pages and keeps generated artifact
   assert.equal(ui.node("artifact-save").hasAttribute("disabled"), true);
 });
 
+test("logical models render an IG-style element tree that links to local base definitions", async (t) => {
+  const ui = await uiFixture(t);
+  ui.choose("table:patient");
+  await ui.wait(() => ui.node("table-title").textContent === "patient");
+  ui.click("table-show-model");
+  await ui.wait(() => !ui.node("artifact-tree-section").hidden);
+  const rows = [...ui.node("artifact-tree").querySelectorAll("tbody tr")].map((r) =>
+    [...r.querySelectorAll("td")].slice(0, 4).map((c) => c.textContent.trim()));
+  assert.deepEqual(rows.map((r) => r[0]), ["patient", "id", "name", "active"]);
+  assert.match(rows[1]![1]!, /PK/);
+  assert.deepEqual(rows[2]!.slice(2), ["1..1", "string"]);
+  assert.match(ui.node("artifact-tree").textContent, /SQL type: TEXT/);
+  assert.equal(ui.node("artifact-tree").querySelectorAll(".tree-joint-end").length, 1);
+  const base = ui.node("artifact-tree").querySelector("tbody tr .tree-type button");
+  assert.ok(base instanceof ui.window.HTMLButtonElement);
+  base.click();
+  await ui.wait(() => ui.node("artifact-kind").textContent === "StructureDefinition/experimental-relation-base");
+  assert.match(ui.node("artifact-tree").textContent, /rel-1: Columns are direct children/);
+  ui.field("browser-kind", "Library");
+  ui.choose("Library/patient-visits");
+  await ui.wait(() => ui.node("artifact-kind").textContent === "Library/patient-visits");
+  assert.equal(ui.node("artifact-tree-section").hidden, true);
+  assert.equal(ui.node("artifact-tree").textContent, "");
+});
+
 test("Describe result and Operation profile inspect saved and unsaved subjects without input values, runs or saves", async (t) => {
   const calls: { path: string; method: string; body?: string }[] = [];
   const ui = await uiFixture(t, async (path, init) => { calls.push({ path, method: init?.method ?? "GET", ...(init?.body ? { body: String(init.body) } : {}) }); });

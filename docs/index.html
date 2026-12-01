@@ -29,6 +29,7 @@
       <a href="#api">Server operations</a>
       <a href="#starter">The starter database</a>
       <a href="#decisions">Decisions and extensions</a>
+      <a href="#divergences">Divergences</a>
       <a href="#limits">Limits and next steps</a>
       <a href="#sources">Sources</a>
     </nav>
@@ -246,6 +247,9 @@ both: A's mapping and B's primitive type entry on the same leaf
     {"url":"dialect","valueCoding":{"system":"https://sql-on-fhir.org/ig/CodeSystem/SQLContentTypeCodes","code":"application/sql;dialect=sqlite"}},
     {"url":"type","valueString":"DECIMAL(10,2)"}]}]}] }</code></pre>
           <p>On input, an omitted mapping language inherits the concrete model's <code>sql-content-type</code>. No declared type means a warning, not an empty SQL annotation. None of the modes emits the old string extension, computed affinity or a root SQL mapping for the table name.</p>
+          <h3 id="type-encoding-status">Why the default stays <code>mapping</code></h3>
+          <p>Issue 426 still lists the choice between a <code>sql</code> mapping and a <code>sql-type</code> extension as an open question. The working group's 10 November 2026 discussion leaned towards an extension. <a href="#source-issue">[1]</a> Upstream has not yet defined that extension: there is no canonical URL, value shape or dialect convention. Our <code>sql-type</code> uses this project's namespace and its own nested dialect/type shape, so an upstream consumer would not recognise it. The mapping form is the only one with a concrete upstream example: the gist's <code>mapping: [{ identity: sql, map: BIGINT }]</code>. <a href="#source-gist">[2]</a> Our mapping adds a <code>language</code> dialect, which a reader that doesn't expect it can ignore.</p>
+          <p>Use <code>--type-encoding extension</code> or <code>both</code> to experiment with the extension form now. If HL7 publishes a <code>sql-type</code> extension, we expect to adopt its URL and shape and make it the default; until then, the default stays <code>mapping</code>. The reader accepts every form regardless of this setting.</p>
           <h3>Wire values stay faithful to SQLite</h3>
           <p>Run and export now serialize modeled integer64 as an exact decimal string at every magnitude (<code>"1"</code>, <code>"9223372036854775807"</code>), not sometimes a JSON number. Modeled integer and decimal remain finite JSON numbers, including integral decimal <code>40</code>. An incompatible numeric value fails instead of silently overflowing. Direct columns and aliases use their prepared origin; a Library can type an expression with a matching named <code>parameter[use=out]</code>. Unresolved expressions keep storage-value conversion: a safe integer becomes a number, a larger one a string. BLOBs remain base64 and NULL remains null. JSON is an array; NDJSON is one row per line. CSV uses raw cells, optional headers, quoting and CRLF; NULL and the empty string are indistinguishable there.</p>
         </article>
@@ -430,6 +434,52 @@ ORDER BY v.id</code></pre>
         </article>
       </section>
 
+      <section class="section" id="divergences" aria-labelledby="divergences-title">
+        <div class="section-heading">
+          <p class="eyebrow">Where this prototype differs upstream</p>
+          <h2 id="divergences-title">Divergences</h2>
+          <p>Both upstream sources are drafts. Last checked on 1 December 2026: the gist has a single revision (10 November 2026), and the issue was last edited on 16 November 2026. The gist and the issue also differ from each other. For example, the gist spells foreign keys as column types, while the issue leaves foreign keys out of scope. So each source gets its own table.</p>
+        </div>
+        <article class="card prose">
+          <h3 id="divergences-gist">Divergences from the gist</h3>
+          <p>Compared with <a href="https://gist.github.com/niquola/84d776f18e7aaf4b6780a1508ee63884">Niquola's discussion draft, External tables in SQL on FHIR</a>. <a href="#source-gist">[2]</a> We already match the gist on several points: a flat, single-level <code>Relation</code> with <code>can-be-target</code> and the flat-column constraints; an omitted cardinality meaning <code>0..1</code>; a differential-only definition; <code>relatedArtifact.label</code> as the SQL name; versioned canonicals; configuration overriding the artifact; and leaving catalogs, partitioning, materialisation and writes out of scope.</p>
+          <div class="table-scroll" role="region" aria-label="Divergences from the gist" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Topic</th><th scope="col">Gist</th><th scope="col">This prototype</th><th scope="col">Reason</th></tr></thead>
+              <tbody>
+                <tr><td>Relation canonical</td><td><code>http://hl7.org/fhir/uv/sql-on-fhir/StructureDefinition/Relation</code></td><td>Local canonical by default. <code>--relation-base sof</code> emits the gist's canonical. The reader accepts both.</td><td>Avoids claiming an HL7 canonical before the proposal is adopted.</td></tr>
+                <tr><td>Differential root</td><td>Examples list only columns.</td><td>Requires an explicit <code>0..*</code> root as <code>element[0]</code>.</td><td>Stricter than core FHIR, which doesn't require a root in a differential. A known gap: the validator should treat the root as implied.</td></tr>
+                <tr><td><code>type</code>, <code>name</code>, <code>abstract</code></td><td>Examples use a short <code>type</code> (<code>UsStates</code>) and omit <code>name</code> and <code>abstract</code>.</td><td>Requires <code>type</code> to equal <code>url</code>, <code>name</code> to equal the root path, and <code>abstract: false</code>.</td><td>Follows core FHIR rules: <code>name</code> and <code>abstract</code> are required, and a logical model's <code>type</code> should be an absolute URL. The gist's own base already uses <code>type = url</code>.</td></tr>
+                <tr><td>Element <code>id</code></td><td>Columns have no <code>id</code>.</td><td>Generated columns have <code>id = path</code>. Columns without an <code>id</code> are accepted.</td><td>Valid FHIR, and it gives standard tooling a stable element id.</td></tr>
+                <tr><td>Foreign keys</td><td><code>type.code</code> is the canonical of the target Relation.</td><td>Rejected. FK columns keep their primitive type. A separate model-level <code>foreign-key</code> extension records the ordered column pairs, the target table and model, and the update/delete actions.</td><td>Supports composite keys and non-primary unique targets, and keeps joins lossless. The issue leaves FKs out of scope. See <a href="#relationships">Keys and joins</a>.</td></tr>
+                <tr><td>SQL storage type</td><td><code>mapping: [{ identity: sql, map: … }]</code></td><td>Same mapping plus a <code>language</code> dialect by default. A <code>sql-type</code> extension is optional.</td><td>A dialect is needed for a type to be portable. See <a href="#type-encoding-status">why the default stays mapping</a>.</td></tr>
+                <tr><td>Primary key</td><td>A boolean <code>primary-key</code> extension</td><td>The boolean form is accepted. Generation writes <code>primary-key-position</code>.</td><td>A boolean can't record the column order of a composite key.</td></tr>
+                <tr><td><code>relation-source</code></td><td>The engine loads the first format it supports.</td><td>Kept verbatim and reported as information. It is never fetched or bound.</td><td>A prototype that reads a SQLite schema has no CSV or Parquet loader, and an uploaded artifact must not be able to redirect the server.</td></tr>
+                <tr><td>SQL content type</td><td><code>application/sql</code></td><td><code>application/sql;dialect=sqlite</code>, plus a local <code>sql-content-type</code> extension</td><td>States the dialect explicitly.</td></tr>
+                <tr><td>Additional metadata</td><td>None</td><td><code>sql-name</code>, <code>relation-kind</code> (views), <code>sql-ddl</code>, indexes, unique keys, defaults, generated columns, CHECK expressions, and the result Relations from <code>$sql-describe</code>.</td><td>Keeps the table faithful to SQL. The gist has no way to express a rename between the physical and logical name, which may be worth raising upstream.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 id="divergences-issue">Divergences from the issue</h3>
+          <p>Compared with <a href="https://github.com/HL7/sql-on-fhir/issues/426">HL7/sql-on-fhir issue 426, Support external tables in SQLQuery and SQLView</a>. <a href="#source-issue">[1]</a> We already match the issue on several points: a Relation base specialised through <code>baseDefinition</code>; single-level primitive columns in the differential, where <code>min</code> and <code>max</code> determine nullability; references through <code>relatedArtifact</code>; configuration taking precedence; and an unresolvable table failing with an OperationOutcome (404, <code>Unresolved dependency</code>).</p>
+          <div class="table-scroll" role="region" aria-label="Divergences from the issue" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Topic</th><th scope="col">Issue</th><th scope="col">This prototype</th><th scope="col">Reason</th></tr></thead>
+              <tbody>
+                <tr><td>Relation canonical</td><td>A new abstract <code>Relation</code> in the specification</td><td>Local canonical by default. <code>sof</code> is opt-in.</td><td>The proposal isn't adopted, and the issue excludes it from 3.0.0.</td></tr>
+                <tr><td>SQL storage type</td><td>Open question 1. The 10 November discussion leaned towards a <code>sql-type</code> extension.</td><td>Defaults to <code>mapping</code>. A local <code>sql-type</code> extension is available through <code>--type-encoding</code>.</td><td>Upstream hasn't defined the extension yet. See <a href="#type-encoding-status">why the default stays mapping</a>.</td></tr>
+                <tr><td>Resolving a table</td><td>From <code>relation-source</code> or from runner configuration</td><td>Configuration only: generated models and checked operator-configured model versions</td><td>A subset of the issue's rule. No data is downloaded, and no CSV, Parquet or NDJSON content type is supported.</td></tr>
+                <tr><td><code>relatedArtifact.resource</code> targets</td><td>ViewDefinition, SQLView, ValueSet, ConceptMap and Relation descendants</td><td>Relation descendants, supported ViewDefinitions and SQLViews. ValueSet and ConceptMap are not supported.</td><td>There are no terminology dependencies. See <a href="#limits">Limits</a>.</td></tr>
+                <tr><td>Foreign keys, indexes</td><td>Out of scope</td><td>Recorded as descriptive local extensions. They never drive joins or validation.</td><td>Keeps the DDL's facts available for discovery without standardising them.</td></tr>
+                <tr><td>Collection columns</td><td><code>max</code> determines cardinality.</td><td><code>max: "*"</code> needs a SQL array type or a result declaration.</td><td>SQLite has no array columns. This matches the gist's "only where the engine supports arrays".</td></tr>
+                <tr><td>Conformance tests</td><td>To be added to sql-on-fhir.js</td><td>Not applicable. This repository has its own test suite.</td><td>A separate implementation</td></tr>
+                <tr><td>Issue comments: SQL types or a DDL Library</td><td>Comments question FHIR types and suggest a DDL Library.</td><td>Declared types and the original DDL are kept alongside the FHIR primitives. A DDL Library is a <a href="#decisions">future alternative</a>.</td><td>Keeps either direction open until the working group decides.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
       <section class="section" id="limits" aria-labelledby="limits-title">
         <div class="section-heading">
           <p class="eyebrow">Explicit boundaries</p>
@@ -451,11 +501,11 @@ ORDER BY v.id</code></pre>
         <div class="section-heading">
           <p class="eyebrow">Evidence and uncertainty</p>
           <h2 id="sources-title">Sources and provenance</h2>
-          <p>Read on 17 November 2026. Upstream drafts may change. Local choices above are labelled separately from specification behavior.</p>
+          <p>Read on 17 November 2026; [1] and [2] rechecked unchanged on 1 December 2026. Upstream drafts may change. Local choices above are labelled separately from specification behavior.</p>
         </div>
         <article class="card prose">
           <ol class="sources">
-            <li id="source-issue"><strong>[1] HL7/sql-on-fhir issue 426.</strong> <a href="https://github.com/HL7/sql-on-fhir/issues/426">Support external tables in SQLQuery and SQLView</a>, opened 16 November 2026. Establishes proposed scope, exclusion from 3.0.0, unsettled storage/source representations, and contrary comments favouring SQL types or DDL Libraries. This is an open issue, not normative specification.</li>
+            <li id="source-issue"><strong>[1] HL7/sql-on-fhir issue 426.</strong> <a href="https://github.com/HL7/sql-on-fhir/issues/426">Support external tables in SQLQuery and SQLView</a>, opened 16 November 2026. Establishes proposed scope, exclusion from 3.0.0, unsettled storage/source representations (with the 10 November discussion leaning towards a <code>sql-type</code> extension), and contrary comments favouring SQL types or DDL Libraries. This is an open issue, not normative specification.</li>
             <li id="source-gist"><strong>[2] Niquola's discussion draft.</strong> <a href="https://gist.github.com/niquola/84d776f18e7aaf4b6780a1508ee63884">External tables in SQL on FHIR</a>, 10 November 2026. Proposes a flat Relation model, relatedArtifact labels and configuration-first source bindings. FK typing and other alternatives in that draft are not adopted here.</li>
             <li id="source-spec"><strong>[3] Local SQL on FHIR specification.</strong> <code>E:\ai\specs\sql-on-fhir</code>, HEAD <code>bc3730fe006ed5c51940322a7160ea8b9c2e692e</code>. Read <code>input/pagecontent/operations-common.md</code>, <code>OperationDefinition-SQLExport-notes.md</code>, <code>StructureDefinition-SQLQuery-notes.md</code> and <code>StructureDefinition-SQLView-notes.md</code>. Supports subject/parameter shapes, labels, output formats, Binary envelopes and async lifecycle. Public evolving reference: <a href="https://build.fhir.org/ig/HL7/sql-on-fhir/operations-common.html">Common operation behavior</a>.</li>
             <li id="source-js"><strong>[4] Local JavaScript reference implementation.</strong> <code>E:\ai\git\sql-on-fhir.js</code>, HEAD <code>7fba7909f34b090059e2e715ee7e30df30fa7f9c</code>. Read <code>sof-js/README.md</code>, <code>src/server/sqlEngine.js</code> and <code>src/server/sqlRun.js</code> beneath <code>sof-js</code>. Demonstrates composition and operations; its in-memory materialisation differs from this prototype's direct read-only CTE binding. <a href="https://github.com/FHIR/sql-on-fhir.js">Repository</a>.</li>

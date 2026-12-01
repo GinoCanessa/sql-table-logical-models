@@ -1,0 +1,608 @@
+{
+  "base": "https://example.org/omop",
+  "defaultRelease": "5.4",
+  "storage": {
+    "athena": {
+      "table": "Loaded from the Athena vocabulary download: every column is declared `TEXT`, none is declared NOT NULL, and there is no primary key (uniqueness, where enforced, comes from a unique index). Absent values are empty strings; the sample holds no NULLs.",
+      "integer": "Stored as decimal text, e.g. `'8507'`; cast before numeric comparison or joins to integer columns.",
+      "float": "Stored as decimal text; cast before numeric comparison.",
+      "date": "Stored as `YYYYMMDD` text, e.g. `'19700101'`, not as an ISO 8601 date.",
+      "optional": "An absent value is stored as an empty string (`''`), not NULL."
+    }
+  },
+  "tables": {
+    "care_site": {
+      "title": "OMOP Care Site",
+      "columns": {
+        "care_site_id": {
+          "definition": "A unique identifier for each Care Site."
+        },
+        "place_of_service_source_value": {
+          "definition": "The place of service of the Care Site as it appears in the source data."
+        }
+      }
+    },
+    "cdm_source": {
+      "title": "OMOP CDM Source",
+      "columns": {
+        "cdm_etl_reference": {
+          "definition": "Reference to the version of the ETL used to build this CDM instance, e.g. a link to its release."
+        }
+      },
+      "description": "One row describing this CDM instance and the vocabulary release loaded into it."
+    },
+    "cohort": {
+      "title": "OMOP Cohort",
+      "columns": {
+        "cohort_definition_id": {
+          "definition": "Identifier of the cohort definition this record belongs to."
+        },
+        "cohort_end_date": {
+          "definition": "The date the subject left the cohort."
+        },
+        "cohort_start_date": {
+          "definition": "The date the subject entered the cohort."
+        },
+        "subject_id": {
+          "definition": "Identifier of the cohort subject; for person-level cohorts, a `person_id`."
+        }
+      }
+    },
+    "concept": {
+      "title": "OMOP Concept",
+      "storage": "athena",
+      "columns": {
+        "invalid_reason": {
+          "short": "Invalid reason code"
+        },
+        "standard_concept": {
+          "short": "Standard concept flag"
+        }
+      }
+    },
+    "concept_ancestor": {
+      "title": "OMOP Concept Ancestor",
+      "storage": "athena"
+    },
+    "concept_class": {
+      "title": "OMOP Concept Class",
+      "storage": "athena"
+    },
+    "concept_metadata": {
+      "title": "OMOP Concept Metadata",
+      "release": "5.5",
+      "storage": "athena",
+      "columns": {
+        "concept_id": {
+          "definition": "The Concept the metadata describes."
+        }
+      }
+    },
+    "concept_relationship": {
+      "title": "OMOP Concept Relationship",
+      "storage": "athena",
+      "columns": {
+        "concept_id_1": {
+          "definition": "The Concept on the source side of the relationship.",
+          "short": "Source concept ID"
+        },
+        "concept_id_2": {
+          "definition": "The Concept on the target side of the relationship.",
+          "short": "Target concept ID"
+        }
+      }
+    },
+    "concept_relationship_metadata": {
+      "title": "OMOP Concept Relationship Metadata",
+      "release": "5.5",
+      "storage": "athena",
+      "columns": {
+        "concept_id_1": {
+          "definition": "The Concept on the source side of the described relationship.",
+          "short": "Source concept ID"
+        },
+        "concept_id_2": {
+          "definition": "The Concept on the target side of the described relationship.",
+          "short": "Target concept ID"
+        }
+      }
+    },
+    "concept_synonym": {
+      "title": "OMOP Concept Synonym",
+      "storage": "athena",
+      "columns": {
+        "concept_id": {
+          "definition": "The Concept the synonym belongs to."
+        },
+        "concept_synonym_name": {
+          "definition": "An alternative name or description of the Concept."
+        },
+        "language_concept_id": {
+          "definition": "The Concept representing the language of the synonym."
+        }
+      }
+    },
+    "condition_era": {
+      "title": "OMOP Condition Era",
+      "columns": {
+        "condition_era_id": {
+          "definition": "A unique identifier for each Condition Era."
+        },
+        "person_id": {
+          "definition": "The Person to whom the Condition Era belongs."
+        }
+      }
+    },
+    "condition_occurrence": {
+      "title": "OMOP Condition Occurrence",
+      "columns": {
+        "condition_end_datetime": {
+          "definition": "The date and time the Condition was considered resolved, when the source gives a time."
+        },
+        "condition_start_datetime": {
+          "definition": "The date and time the Condition was first recorded, when the source gives a time."
+        }
+      }
+    },
+    "cost": {
+      "title": "OMOP Cost",
+      "columns": {
+        "cost_domain_id": {
+          "definition": "The Domain of the event the cost applies to, which identifies the table holding that event."
+        },
+        "cost_event_id": {
+          "definition": "Identifier of the event record (e.g. a visit, procedure or drug exposure) the cost applies to; `cost_domain_id` gives the table it is in."
+        },
+        "cost_id": {
+          "definition": "A unique identifier for each COST record."
+        },
+        "currency_concept_id": {
+          "definition": "The Concept representing the currency of the amounts."
+        },
+        "paid_dispensing_fee": {
+          "definition": "The part of the paid amount for a drug that is the pharmacy dispensing fee."
+        },
+        "paid_ingredient_cost": {
+          "definition": "The part of the paid amount for a drug that is the ingredient cost."
+        },
+        "payer_plan_period_id": {
+          "definition": "The Payer Plan Period of the payer that contributed to `paid_by_payer`."
+        },
+        "total_charge": {
+          "definition": "The total amount charged by the provider of goods or services to payers."
+        }
+      }
+    },
+    "death": {
+      "title": "OMOP Death",
+      "columns": {
+        "cause_source_concept_id": {
+          "definition": "The Concept representing the cause of death as coded in the source, if that vocabulary is in the OMOP Vocabularies."
+        },
+        "cause_source_value": {
+          "definition": "The source code for the cause of death, as it appears in the source data."
+        },
+        "death_datetime": {
+          "definition": "The date and time of death, when the source gives a time."
+        },
+        "person_id": {
+          "definition": "The Person who died."
+        }
+      }
+    },
+    "device_exposure": {
+      "title": "OMOP Device Exposure",
+      "columns": {
+        "device_exposure_end_datetime": {
+          "definition": "The date and time the device exposure ended, when the source gives a time."
+        },
+        "device_exposure_start_datetime": {
+          "definition": "The date and time the device exposure started, when the source gives a time."
+        },
+        "person_id": {
+          "definition": "The Person exposed to the device."
+        },
+        "quantity": {
+          "definition": "The number of devices used in the exposure."
+        }
+      }
+    },
+    "domain": {
+      "title": "OMOP Domain",
+      "storage": "athena"
+    },
+    "dose_era": {
+      "title": "OMOP Dose Era",
+      "columns": {
+        "dose_era_end_date": {
+          "definition": "The date the Person was no longer exposed to the dosage of the drug ingredient."
+        },
+        "dose_era_id": {
+          "definition": "A unique identifier for each Dose Era."
+        },
+        "person_id": {
+          "definition": "The Person to whom the Dose Era belongs."
+        }
+      }
+    },
+    "drug_era": {
+      "title": "OMOP Drug Era",
+      "columns": {
+        "drug_era_end_date": {
+          "definition": "The end date of the last Drug Exposure in the era."
+        },
+        "drug_era_id": {
+          "definition": "A unique identifier for each Drug Era."
+        },
+        "drug_era_start_date": {
+          "definition": "The start date of the first Drug Exposure in the era."
+        },
+        "gap_days": {
+          "definition": "The total number of drug-free days between the Drug Exposures that make up the era."
+        },
+        "person_id": {
+          "definition": "The Person to whom the Drug Era belongs."
+        }
+      }
+    },
+    "drug_exposure": {
+      "title": "OMOP Drug Exposure",
+      "columns": {
+        "days_supply": {
+          "definition": "The number of days of supply of the medication, as recorded in the prescription or dispensing record."
+        },
+        "drug_exposure_end_datetime": {
+          "definition": "The date and time the drug exposure ended, when the source gives a time."
+        },
+        "drug_exposure_start_datetime": {
+          "definition": "The date and time the drug exposure started, when the source gives a time."
+        },
+        "quantity": {
+          "definition": "The quantity of drug dispensed or ordered, as recorded in the source."
+        },
+        "route_concept_id": {
+          "definition": "The standard Concept for the route of administration."
+        },
+        "sig": {
+          "short": "Prescription directions (sig)"
+        }
+      }
+    },
+    "drug_strength": {
+      "title": "OMOP Drug Strength",
+      "storage": "athena"
+    },
+    "episode": {
+      "title": "OMOP Episode"
+    },
+    "episode_event": {
+      "title": "OMOP Episode Event"
+    },
+    "fact_relationship": {
+      "title": "OMOP Fact Relationship",
+      "columns": {
+        "domain_concept_id_1": {
+          "definition": "The Concept of the Domain of the first fact, which identifies the table holding it.",
+          "short": "First fact domain concept ID"
+        },
+        "domain_concept_id_2": {
+          "definition": "The Concept of the Domain of the second fact, which identifies the table holding it.",
+          "short": "Second fact domain concept ID"
+        },
+        "fact_id_1": {
+          "definition": "The identifier of the first fact, in the table given by `domain_concept_id_1`.",
+          "short": "First fact ID"
+        },
+        "fact_id_2": {
+          "definition": "The identifier of the second fact, in the table given by `domain_concept_id_2`.",
+          "short": "Second fact ID"
+        },
+        "relationship_concept_id": {
+          "definition": "The Concept for the relationship from the first fact to the second."
+        }
+      }
+    },
+    "location": {
+      "title": "OMOP Location",
+      "columns": {
+        "address_1": {
+          "short": "Address line 1"
+        },
+        "address_2": {
+          "short": "Address line 2"
+        },
+        "city": {
+          "definition": "The city of the address."
+        },
+        "county": {
+          "definition": "The county of the address."
+        },
+        "latitude": {
+          "definition": "The latitude of the location, in decimal degrees."
+        },
+        "location_source_value": {
+          "definition": "The verbatim location value, as it appears in the source data."
+        },
+        "longitude": {
+          "definition": "The longitude of the location, in decimal degrees."
+        },
+        "state": {
+          "definition": "The state of the address, as a two-letter abbreviation."
+        },
+        "zip": {
+          "definition": "The postal (ZIP) code of the address.",
+          "short": "ZIP code"
+        }
+      }
+    },
+    "measurement": {
+      "title": "OMOP Measurement",
+      "columns": {
+        "meas_event_field_concept_id": {
+          "short": "Measurement event field concept ID"
+        },
+        "measurement_datetime": {
+          "definition": "The date and time of the Measurement, when the source gives a time."
+        },
+        "measurement_time": {
+          "definition": "The time of the Measurement, as text. Retained for backwards compatibility."
+        }
+      }
+    },
+    "metadata": {
+      "title": "OMOP Metadata",
+      "columns": {
+        "metadata_concept_id": {
+          "definition": "The Concept identifying what the metadata record describes."
+        },
+        "metadata_date": {
+          "definition": "The date associated with the metadata item."
+        },
+        "metadata_datetime": {
+          "definition": "The date and time associated with the metadata item."
+        },
+        "metadata_type_concept_id": {
+          "definition": "The Concept identifying the type of the metadata record."
+        },
+        "name": {
+          "definition": "The name of the metadata item."
+        },
+        "value_as_concept_id": {
+          "definition": "The value of the metadata item, as a Concept."
+        },
+        "value_as_string": {
+          "definition": "The value of the metadata item, as text."
+        }
+      }
+    },
+    "note": {
+      "title": "OMOP Note",
+      "columns": {
+        "note_datetime": {
+          "definition": "The date and time the Note was written, when the source gives a time."
+        },
+        "note_source_value": {
+          "definition": "The source value from which `note_class_concept_id` was mapped."
+        },
+        "person_id": {
+          "definition": "The Person the Note is about."
+        }
+      }
+    },
+    "note_nlp": {
+      "title": "OMOP Note NLP",
+      "columns": {
+        "nlp_system": {
+          "definition": "The name and version of the NLP system that extracted the term."
+        },
+        "note_nlp_concept_id": {
+          "definition": "The standard Concept that the extracted term maps to."
+        },
+        "note_nlp_source_concept_id": {
+          "definition": "The Concept for the extracted term in the vocabulary used by the NLP system, if that vocabulary is in the OMOP Vocabularies."
+        },
+        "offset": {
+          "short": "Offset of the snippet in the note"
+        },
+        "section_concept_id": {
+          "definition": "The Concept for the section of the Note the extracted term was found in."
+        },
+        "term_exists": {
+          "definition": "Flag indicating whether the patient actually has or had the extracted condition or finding."
+        },
+        "term_modifiers": {
+          "definition": "The modifiers the NLP system recorded for the extracted term, concatenated."
+        },
+        "term_temporal": {
+          "definition": "Indicates whether the extracted condition is current or in the past."
+        }
+      }
+    },
+    "observation": {
+      "title": "OMOP Observation",
+      "columns": {
+        "obs_event_field_concept_id": {
+          "short": "Observation event field concept ID"
+        },
+        "observation_datetime": {
+          "definition": "The date and time of the Observation, when the source gives a time."
+        }
+      }
+    },
+    "observation_period": {
+      "title": "OMOP Observation Period"
+    },
+    "pack_content": {
+      "title": "OMOP Pack Content",
+      "release": "5.5",
+      "storage": "athena"
+    },
+    "payer_plan_period": {
+      "title": "OMOP Payer Plan Period",
+      "columns": {
+        "payer_source_concept_id": {
+          "definition": "The Concept representing the payer as coded in the source, if that vocabulary is in the OMOP Vocabularies."
+        },
+        "plan_source_concept_id": {
+          "definition": "The Concept representing the plan as coded in the source, if that vocabulary is in the OMOP Vocabularies."
+        },
+        "sponsor_source_concept_id": {
+          "definition": "The Concept representing the sponsor as coded in the source, if that vocabulary is in the OMOP Vocabularies."
+        },
+        "stop_reason_source_concept_id": {
+          "definition": "The Concept representing the reason the Person left the plan as coded in the source, if that vocabulary is in the OMOP Vocabularies."
+        }
+      }
+    },
+    "person": {
+      "title": "OMOP Person",
+      "columns": {
+        "birth_datetime": {
+          "definition": "The date and time of birth of the Person."
+        },
+        "day_of_birth": {
+          "definition": "The day of the month of birth of the Person, when the source gives the full date of birth."
+        },
+        "month_of_birth": {
+          "definition": "The month of birth of the Person, when the source gives the full date of birth."
+        },
+        "person_id": {
+          "definition": "A unique identifier for each Person."
+        },
+        "year_of_birth": {
+          "definition": "The year of birth of the Person."
+        }
+      }
+    },
+    "procedure_occurrence": {
+      "title": "OMOP Procedure Occurrence",
+      "columns": {
+        "procedure_datetime": {
+          "definition": "The date and time the Procedure started, when the source gives a time."
+        },
+        "quantity": {
+          "definition": "The number of times the Procedure was performed."
+        }
+      }
+    },
+    "provider": {
+      "title": "OMOP Provider",
+      "columns": {
+        "dea": {
+          "short": "DEA registration number"
+        },
+        "gender_source_concept_id": {
+          "definition": "The Concept representing the Provider gender as coded in the source, if that vocabulary is in the OMOP Vocabularies."
+        },
+        "npi": {
+          "short": "National Provider Identifier"
+        },
+        "provider_id": {
+          "definition": "A unique identifier for each Provider."
+        },
+        "specialty_source_concept_id": {
+          "definition": "The Concept representing the Provider specialty as coded in the source, if that vocabulary is in the OMOP Vocabularies."
+        },
+        "year_of_birth": {
+          "definition": "The year of birth of the Provider."
+        }
+      }
+    },
+    "relationship": {
+      "title": "OMOP Relationship",
+      "storage": "athena",
+      "columns": {
+        "relationship_name": {
+          "definition": "The text name of the relationship."
+        }
+      }
+    },
+    "source_to_concept_map": {
+      "title": "OMOP Source To Concept Map"
+    },
+    "specimen": {
+      "title": "OMOP Specimen",
+      "columns": {
+        "anatomic_site_source_value": {
+          "definition": "The anatomic site the specimen was taken from, as it appears in the source data."
+        },
+        "disease_status_concept_id": {
+          "definition": "The standard Concept for the disease status of the specimen."
+        },
+        "disease_status_source_value": {
+          "definition": "The disease status of the specimen, as it appears in the source data."
+        },
+        "specimen_concept_id": {
+          "definition": "The standard Concept for the type of specimen."
+        },
+        "specimen_datetime": {
+          "definition": "The date and time the Specimen was collected, when the source gives a time."
+        },
+        "specimen_source_value": {
+          "definition": "The specimen type as it appears in the source data."
+        },
+        "specimen_type_concept_id": {
+          "definition": "The Concept for the provenance of the Specimen record, e.g. an EHR system."
+        },
+        "unit_source_value": {
+          "definition": "The unit of the specimen quantity, as it appears in the source data."
+        }
+      }
+    },
+    "visit_detail": {
+      "title": "OMOP Visit Detail",
+      "columns": {
+        "admitted_from_source_value": {
+          "definition": "Where the Person was admitted from, as it appears in the source data."
+        },
+        "discharged_to_source_value": {
+          "definition": "Where the Person was discharged to, as it appears in the source data."
+        },
+        "person_id": {
+          "definition": "The Person who had the Visit Detail."
+        },
+        "visit_detail_id": {
+          "definition": "A unique identifier for each Visit Detail."
+        },
+        "visit_detail_source_concept_id": {
+          "definition": "The Concept representing the Visit Detail source value, if it is coded in a vocabulary in the OMOP Vocabularies."
+        },
+        "visit_detail_start_datetime": {
+          "definition": "The date and time the Visit Detail started, when the source gives a time."
+        }
+      }
+    },
+    "visit_occurrence": {
+      "title": "OMOP Visit Occurrence",
+      "columns": {
+        "admitted_from_source_value": {
+          "definition": "Where the Person was admitted from, as it appears in the source data."
+        },
+        "discharged_to_source_value": {
+          "definition": "Where the Person was discharged to, as it appears in the source data."
+        },
+        "person_id": {
+          "definition": "The Person who had the Visit."
+        },
+        "visit_occurrence_id": {
+          "definition": "A unique identifier for each Visit."
+        },
+        "visit_source_concept_id": {
+          "definition": "The Concept representing the Visit source value, if it is coded in a vocabulary in the OMOP Vocabularies."
+        },
+        "visit_start_datetime": {
+          "definition": "The date and time the Visit started, when the source gives a time."
+        }
+      }
+    },
+    "vocabulary": {
+      "title": "OMOP Vocabulary",
+      "description": "Created from the CDM DDL and loaded from the Athena download.",
+      "columns": {
+        "vocabulary_version": {
+          "comment": "An absent version is stored as an empty string (`''`), not NULL."
+        }
+      }
+    }
+  }
+}
