@@ -4,6 +4,7 @@ import { buildDescribe, buildOperation, canonical, dependencyLabel, parseArray, 
 import type { Dependency } from "./workspace.js";
 import { attachHighlighting, guessLanguage, renderHighlighted } from "./highlight.js";
 import type { Language } from "./highlight.js";
+import { renderElementTree } from "./tree.js";
 
 type Fetcher = (path: string, init?: RequestInit) => Promise<Response>;
 type Pane = "explore" | "sql" | "operations";
@@ -303,6 +304,18 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
     status(`Loaded ${result.rows.length} rows from ${relation.name}.`);
   }
 
+  function renderTree(resource: FhirObject) {
+    const structure = resource.resourceType === "StructureDefinition";
+    el("artifact-tree-section").hidden = !structure;
+    el("artifact-tree").replaceChildren();
+    if (!structure) return;
+    el("artifact-tree").append(renderElementTree(doc, resource, (url) => {
+      const [bare, version] = url.split("|");
+      const target = catalog?.artifacts.find((a) => a.url === bare && (version === undefined || a.version === version));
+      return target && { label: target.title, open: () => { void perform(() => selectArtifact(target)); } };
+    }));
+  }
+
   async function selectArtifact(value: PlaygroundArtifact) {
     if (!confirmDiscardArtifact()) return;
     const token = ++selectionVersion;
@@ -320,6 +333,7 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
     el("artifact-canonical").textContent = value.url ? canonical(value) : "No canonical URL";
     el("artifact-notice").textContent = value.generated ? "Generated from the source schema. Read-only; restart the server after schema changes." :
       "Stored artifact. Edit its JSON and save to update it. Keep the resource type and ID unchanged.";
+    renderTree(resource);
     editor("artifact-json").value = pretty(resource);
     inspectedJson = editor("artifact-json").value;
     editor("artifact-json").readOnly = value.generated;
@@ -625,6 +639,7 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
     const result = await json<Artifact>(`/${reference}`, { ...post(parseObject(submitted, "Artifact JSON")), method: "PUT" });
     if (token === selectionVersion && !disposed) {
       inspectedJson = pretty(result);
+      renderTree(result);
       if (editor("artifact-json").value === submitted) editor("artifact-json").value = inspectedJson;
     }
     await refresh();

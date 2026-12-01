@@ -31,6 +31,7 @@ const PLAYGROUND_FILES = new Map([
   ["/playground/app.js", ["../../dist/ui/app.js", "text/javascript"]],
   ["/playground/workspace.js", ["../../dist/ui/workspace.js", "text/javascript"]],
   ["/playground/highlight.js", ["../../dist/ui/highlight.js", "text/javascript"]],
+  ["/playground/tree.js", ["../../dist/ui/tree.js", "text/javascript"]],
 ]);
 
 function capability(): FhirObject {
