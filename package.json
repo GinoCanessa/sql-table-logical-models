@@ -19,7 +19,9 @@
     "test": "npm run build && node --test --test-timeout=15000 dist/test/*.test.js",
     "derive": "npm run build && node dist/src/cli.js derive",
     "start": "npm run build && node dist/src/cli.js serve",
-    "demo": "npm run build && node dist/src/cli.js demo"
+    "demo": "npm run build && node dist/src/cli.js demo",
+    "openehr:extract": "npm run build && node dist/scripts/openehr/extract.js",
+    "openehr:generate": "npm run build && node dist/scripts/openehr/generate.js"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",

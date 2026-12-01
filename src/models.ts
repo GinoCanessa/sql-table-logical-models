@@ -211,12 +211,31 @@ function mergeAnnotations(bindings: RelationBinding[], overlays: FhirObject[]) {
           }
           continue;
         }
+        if (level === "model" && key === "mapping") {
+          // Declares additional mapping identities (e.g. to an external reference model) for element mappings.
+          const mappings = [...array(target.mapping ?? [], key)];
+          const entries = array(value, key);
+          if (!entries.length) invalid(key);
+          for (const m of entries.map((e) => object(e))) {
+            const identity = text(m.identity, "mapping.identity");
+            if (identity === "sql" || !/^[A-Za-z0-9\-.]{1,64}$/.test(identity) ||
+              Object.entries(m).some(([k, v]) => !["identity", "uri", "name", "comment"].includes(k) || typeof v !== "string" || !v.trim()) ||
+              (m.uri !== undefined && !URL.canParse(String(m.uri)))) invalid(key);
+            const prior = mappings.find((e) => object(e).identity === identity);
+            if (prior === undefined) mappings.push(structuredClone(m));
+            else if (!isDeepStrictEqual(prior, m)) invalid(key);
+          }
+          target.mapping = mappings;
+          continue;
+        }
         if (level !== "model" && key === "mapping") {
           const mappings = [...array(target.mapping, key)];
           const entries = array(value, key);
           if (!entries.length) invalid(key);
+          const declared = new Set(array(model.mapping ?? [], "mapping").map((e) => object(e).identity));
           for (const m of entries.map((e) => object(e))) {
             text(m.identity, "mapping.identity"); text(m.map, "mapping.map");
+            if (m.identity !== "sql" && !declared.has(m.identity)) invalid(key);
             if (m.identity === "sql") {
               if (Object.keys(m).some((k) => !["identity", "language", "map"].includes(k)) ||
                 !column?.sqlTypes.some((s) => s.declaredType === m.map && s.dialect === (m.language ?? SQLITE_CONTENT_TYPE))) invalid(key);

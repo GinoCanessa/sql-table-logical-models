@@ -1,0 +1,854 @@
+[
+  {
+    "resourceType": "StructureDefinition",
+    "extension": [
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
+        "valueString": "openehr_composition_index"
+      }
+    ],
+    "title": "openEHR Composition Index",
+    "description": "Search index with one row per Composition version. It holds selected Composition header and `context` fields taken from the version's content (`openehr_version.data_json`), so they can be queried without parsing JSON.\n\nopenEHR `COMPOSITION`: Content of one version in a `VERSIONED_COMPOSITION`. A Composition is considered the unit of modification of the record, the unit of transmission in record Extracts, and the unit of attestation by authorising clinicians. In this latter sense, it may be considered equivalent to a signed document.\n\nNote: It is strongly recommended that the inherited attribute `uid` be populated in Compositions, using the UID copied from the `object_id()` of the `uid` field of the enclosing `VERSION` object.\n\nFor example, the `ORIGINAL_VERSION.uid` `87284370-2D4B-4e3d-A3F3-F303D2F4F34B::uk.nhs.ehr1::2` would be copied to the `uid` field of the Composition.\n\nSource: openEHR RM Release-1.1.0, EHR Information Model (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_composition_class).",
+    "copyright": "Definitions quoted verbatim from the openEHR specifications, © openEHR Foundation, licensed under Creative Commons Attribution-NoDerivs 3.0 Unported (https://creativecommons.org/licenses/by-nd/3.0/). Other text describes this database's implementation.",
+    "mapping": [
+      {
+        "identity": "openehr",
+        "uri": "https://specifications.openehr.org/",
+        "name": "openEHR Reference Model path"
+      }
+    ],
+    "differential": {
+      "element": [
+        {
+          "path": "openehr_composition_index",
+          "short": "openEHR Composition Index",
+          "definition": "Search index with one row per Composition version. It holds selected Composition header and `context` fields taken from the version's content (`openehr_version.data_json`), so they can be queried without parsing JSON.\n\nopenEHR `COMPOSITION`: Content of one version in a `VERSIONED_COMPOSITION`. A Composition is considered the unit of modification of the record, the unit of transmission in record Extracts, and the unit of attestation by authorising clinicians. In this latter sense, it may be considered equivalent to a signed document.\n\nNote: It is strongly recommended that the inherited attribute `uid` be populated in Compositions, using the UID copied from the `object_id()` of the `uid` field of the enclosing `VERSION` object.\n\nFor example, the `ORIGINAL_VERSION.uid` `87284370-2D4B-4e3d-A3F3-F303D2F4F34B::uk.nhs.ehr1::2` would be copied to the `uid` field of the Composition."
+        },
+        {
+          "path": "openehr_composition_index.version_uid",
+          "short": "Version identifier",
+          "definition": "Unique identifier of this `VERSION`, in the form of an `{object_id, a version_tree_id, creating_system_id}` triple, where the `object_id` has the same value as the containing `VERSIONED_OBJECT uid`.",
+          "comment": "Identifier of the version holding this Composition; references `openehr_version.uid`.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSION.uid()` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_version_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.uid().value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.ehr_id",
+          "short": "EHR identifier",
+          "definition": "The unique identifier of this EHR.\n\nNote: is is strongly recommended that a UUID always be used for this field.",
+          "comment": "Identifier of the EHR containing this Composition; references `openehr_ehr.ehr_id`.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EHR.ehr_id` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_ehr_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "EHR.ehr_id.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.archetype_id",
+          "short": "Root archetype",
+          "definition": "Globally unique archetype identifier.",
+          "comment": "Archetype of the Composition root, in `ARCHETYPE_ID` lexical form.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `ARCHETYPED.archetype_id` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_archetyped_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.archetype_details.archetype_id.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.template_id",
+          "short": "Template",
+          "definition": "Globally unique template identifier, if a template was active at this point in the structure. Normally, a template would only be used at the top of a top-level structure, but the possibility exists for templates at lower levels.",
+          "comment": "Definition: openEHR RM Release-1.1.0, Common Information Model, `ARCHETYPED.template_id` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_archetyped_class).",
+          "meaningWhenMissing": "NULL means no template identifier was recorded.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.archetype_details.template_id.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.category_code",
+          "short": "Category code",
+          "definition": "Temporal category of this Composition, i.e.\n\n- `431|persistent|` - of potential life-time validity;\n- `451|episodic|` - valid over the life of a care episode;\n- `433|event|` - valid at the time of recording (long-term validity requires subsequent clinical assessment).\n\nor any other code defined in the openEHR terminology group 'category'.",
+          "comment": "Stores only the openEHR terminology code.\n\nCodes (openEHR terminology, Composition Category): `431` persistent, `451` episodic, `433` event, `815` report.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `COMPOSITION.category` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_composition_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.category.defining_code.code_string"
+            }
+          ],
+          "binding": {
+            "strength": "extensible",
+            "valueSet": "https://specifications.openehr.org/fhir/valueset-composition_category|3.1.0",
+            "description": "openEHR terminology group: Composition Category."
+          }
+        },
+        {
+          "path": "openehr_composition_index.composer_name",
+          "short": "Composer name",
+          "definition": "The person primarily responsible for the content of the Composition (but not necessarily its committal into the EHR system). This is the identifier which should appear on the screen. It may or may not be the person who entered the data. When it is the patient, the special self instance of `PARTY_PROXY` will be used.",
+          "comment": "Stores only the composer's human-readable name (`PARTY_IDENTIFIED.name`).\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `COMPOSITION.composer` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_composition_class).",
+          "meaningWhenMissing": "NULL means the composer has no recorded name, e.g. `PARTY_SELF`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.composer.name"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.language_code",
+          "short": "Language code",
+          "definition": "Mandatory indicator of the localised language in which this Composition is written. Coded from openEHR Code Set `languages`. The language of an Entry if different from the Composition is indicated in `ENTRY.language`.",
+          "comment": "Stores only the code (`CODE_PHRASE.code_string`), e.g. `en`.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `COMPOSITION.language` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_composition_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.language.code_string"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.territory_code",
+          "short": "Territory code",
+          "definition": "Name of territory in which this Composition was written. Coded from openEHR countries code set, which is an expression of the ISO 3166 standard.",
+          "comment": "Stores only the ISO 3166-1 code (`CODE_PHRASE.code_string`), e.g. `GB`.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `COMPOSITION.territory` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_composition_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.territory.code_string"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.setting_code",
+          "short": "Care setting code",
+          "definition": "The setting in which the clinical session took place. Coded using the openEHR Terminology, setting group.",
+          "comment": "Stores only the openEHR terminology code.\n\nCodes (openEHR terminology, Setting): `225` home, `227` emergency care, `228` primary medical care, `229` primary nursing care, `230` primary allied health care, `231` midwifery care, `232` secondary medical care, `233` secondary nursing care, `234` secondary allied health care, `235` complementary health care, `236` dental care, `237` nursing home care, `802` mental healthcare, `238` other care.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EVENT_CONTEXT.setting` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_event_context_class).",
+          "meaningWhenMissing": "NULL means the Composition has no `context`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.context.setting.defining_code.code_string"
+            }
+          ],
+          "binding": {
+            "strength": "extensible",
+            "valueSet": "https://specifications.openehr.org/fhir/valueset-setting|3.1.0",
+            "description": "openEHR terminology group: Setting."
+          }
+        },
+        {
+          "path": "openehr_composition_index.context_start_text",
+          "short": "Context start time",
+          "definition": "Start time of the clinical session or other kind of event during which a provider performs a service of any kind for the patient.",
+          "comment": "ISO 8601 date-time text (`DV_DATE_TIME.value`) as recorded.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EVENT_CONTEXT.start_time` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_event_context_class).",
+          "meaningWhenMissing": "NULL means the Composition has no `context`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.context.start_time.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.context_start_utc",
+          "short": "Context start time (UTC epoch seconds)",
+          "definition": "Start time of the clinical session, as whole seconds since the Unix epoch (UTC).",
+          "comment": "Implementation column normalised from `context_start_text` for ordering and range queries.",
+          "meaningWhenMissing": "NULL means the Composition has no `context`, or no UTC value was derived.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.context.start_time.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.context_end_text",
+          "short": "Context end time",
+          "definition": "Optional end time of the clinical session.",
+          "comment": "ISO 8601 date-time text (`DV_DATE_TIME.value`) as recorded.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EVENT_CONTEXT.end_time` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_event_context_class).",
+          "meaningWhenMissing": "NULL means no end time was recorded, or the Composition has no `context`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.context.end_time.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_composition_index.context_end_utc",
+          "short": "Context end time (UTC epoch seconds)",
+          "definition": "Optional end time of the clinical session, as whole seconds since the Unix epoch (UTC).",
+          "comment": "Implementation column normalised from `context_end_text` for ordering and range queries.",
+          "meaningWhenMissing": "NULL means no end time was recorded, or no UTC value was derived.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "COMPOSITION.context.end_time.value"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "StructureDefinition",
+    "extension": [
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
+        "valueString": "openehr_contribution"
+      }
+    ],
+    "title": "openEHR Contribution",
+    "description": "One row per Contribution, with its `audit` stored in `audit_*` columns. The versions a Contribution added reference it from `openehr_version.contribution_uid`.\n\nopenEHR `CONTRIBUTION`: Documents a Contribution (change set) of one or more versions added to a change-controlled repository.\n\nSource: openEHR RM Release-1.1.0, Common Information Model (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_contribution_class).",
+    "copyright": "Definitions quoted verbatim from the openEHR specifications, © openEHR Foundation, licensed under Creative Commons Attribution-NoDerivs 3.0 Unported (https://creativecommons.org/licenses/by-nd/3.0/). Other text describes this database's implementation.",
+    "mapping": [
+      {
+        "identity": "openehr",
+        "uri": "https://specifications.openehr.org/",
+        "name": "openEHR Reference Model path"
+      }
+    ],
+    "differential": {
+      "element": [
+        {
+          "path": "openehr_contribution",
+          "short": "openEHR Contribution",
+          "definition": "One row per Contribution, with its `audit` stored in `audit_*` columns. The versions a Contribution added reference it from `openehr_version.contribution_uid`.\n\nopenEHR `CONTRIBUTION`: Documents a Contribution (change set) of one or more versions added to a change-controlled repository."
+        },
+        {
+          "path": "openehr_contribution.uid",
+          "short": "Contribution identifier",
+          "definition": "Unique identifier for this Contribution.",
+          "comment": "Stored as the `HIER_OBJECT_ID` value.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `CONTRIBUTION.uid` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_contribution_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "CONTRIBUTION.uid.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_contribution.ehr_id",
+          "short": "EHR identifier",
+          "definition": "Identifier of the EHR to which this Contribution was committed.",
+          "comment": "Implementation column; the RM records the inverse relationship in `EHR.contributions`. References `openehr_ehr.ehr_id`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "EHR.contributions"
+            }
+          ]
+        },
+        {
+          "path": "openehr_contribution.audit_change_type_code",
+          "short": "Change type code",
+          "definition": "Type of change. Coded using the openEHR Terminology audit change type group.",
+          "comment": "Contribution audit. Stores only the openEHR terminology code.\n\nCodes (openEHR terminology, Audit Change Type): `249` creation, `250` amendment, `251` modification, `252` synthesis, `523` deleted, `666` attestation, `816` restoration, `817` format conversion, `253` unknown.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.change_type` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "CONTRIBUTION.audit.change_type.defining_code.code_string"
+            }
+          ],
+          "binding": {
+            "strength": "extensible",
+            "valueSet": "https://specifications.openehr.org/fhir/valueset-audit_change_type|3.1.0",
+            "description": "openEHR terminology group: Audit Change Type."
+          }
+        },
+        {
+          "path": "openehr_contribution.audit_system_id",
+          "short": "Commit system",
+          "definition": "Identifier of the logical EHR system where the change was committed. This is almost always owned by the organisation legally responsible for the EHR, and is distinct from any application, or any hosting infrastructure.",
+          "comment": "Definition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.system_id` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "CONTRIBUTION.audit.system_id"
+            }
+          ]
+        },
+        {
+          "path": "openehr_contribution.audit_committer_name",
+          "short": "Committer name",
+          "definition": "Identity and optional reference into identity management service, of user who committed the item.",
+          "comment": "Contribution audit. Stores only the committer's human-readable name (`PARTY_IDENTIFIED.name`).\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.committer` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "meaningWhenMissing": "NULL means the committer has no recorded name, e.g. `PARTY_SELF`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "CONTRIBUTION.audit.committer.name"
+            }
+          ]
+        },
+        {
+          "path": "openehr_contribution.audit_time_committed_text",
+          "short": "Commit time",
+          "definition": "Time of committal of the item.",
+          "comment": "Contribution audit. ISO 8601 date-time text (`DV_DATE_TIME.value`) as recorded.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.time_committed` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "CONTRIBUTION.audit.time_committed.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_contribution.audit_time_committed_utc",
+          "short": "Commit time (UTC epoch seconds)",
+          "definition": "Time of committal of this Contribution, as whole seconds since the Unix epoch (UTC).",
+          "comment": "Implementation column normalised from `audit_time_committed_text` for ordering and range queries.",
+          "meaningWhenMissing": "NULL means no UTC value was derived from `audit_time_committed_text`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "CONTRIBUTION.audit.time_committed.value"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "StructureDefinition",
+    "extension": [
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
+        "valueString": "openehr_ehr"
+      }
+    ],
+    "title": "openEHR EHR",
+    "description": "One row per EHR. The EHR's status and access objects are stored by identifier; its contributions and versioned objects are rows of `openehr_contribution` and `openehr_versioned_object`.\n\nopenEHR `EHR`: The EHR object is the root object and access point of an EHR for a subject of care.\n\nSource: openEHR RM Release-1.1.0, EHR Information Model (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_ehr_class).",
+    "copyright": "Definitions quoted verbatim from the openEHR specifications, © openEHR Foundation, licensed under Creative Commons Attribution-NoDerivs 3.0 Unported (https://creativecommons.org/licenses/by-nd/3.0/). Other text describes this database's implementation.",
+    "mapping": [
+      {
+        "identity": "openehr",
+        "uri": "https://specifications.openehr.org/",
+        "name": "openEHR Reference Model path"
+      }
+    ],
+    "differential": {
+      "element": [
+        {
+          "path": "openehr_ehr",
+          "short": "openEHR EHR",
+          "definition": "One row per EHR. The EHR's status and access objects are stored by identifier; its contributions and versioned objects are rows of `openehr_contribution` and `openehr_versioned_object`.\n\nopenEHR `EHR`: The EHR object is the root object and access point of an EHR for a subject of care."
+        },
+        {
+          "path": "openehr_ehr.ehr_id",
+          "short": "EHR identifier",
+          "definition": "The unique identifier of this EHR.\n\nNote: is is strongly recommended that a UUID always be used for this field.",
+          "comment": "Stored as the `HIER_OBJECT_ID` value.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EHR.ehr_id` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_ehr_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "EHR.ehr_id.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_ehr.system_id",
+          "short": "Creating EHR system",
+          "definition": "The identifier of the logical EHR management system in which this EHR was created.",
+          "comment": "Stored as the `HIER_OBJECT_ID` value.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EHR.system_id` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_ehr_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "EHR.system_id.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_ehr.time_created_text",
+          "short": "EHR creation time",
+          "definition": "Time of creation of the EHR.",
+          "comment": "ISO 8601 date-time text (`DV_DATE_TIME.value`) as recorded.\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EHR.time_created` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_ehr_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "EHR.time_created.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_ehr.time_created_utc",
+          "short": "EHR creation time (UTC epoch seconds)",
+          "definition": "Time of creation of the EHR, as whole seconds since the Unix epoch (UTC).",
+          "comment": "Implementation column normalised from `time_created_text` for ordering and range queries.",
+          "meaningWhenMissing": "NULL means no UTC value was derived from `time_created_text`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "EHR.time_created.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_ehr.ehr_status_uid",
+          "short": "EHR_STATUS identifier",
+          "definition": "Reference to `EHR_STATUS` object for this EHR.",
+          "comment": "Stores only the referenced object's identifier (`OBJECT_REF.id`).\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EHR.ehr_status` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_ehr_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "EHR.ehr_status.id.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_ehr.ehr_access_uid",
+          "short": "EHR_ACCESS identifier",
+          "definition": "Reference to `EHR_ACCESS` object for this EHR.",
+          "comment": "Stores only the referenced object's identifier (`OBJECT_REF.id`).\n\nDefinition: openEHR RM Release-1.1.0, EHR Information Model, `EHR.ehr_access` (https://specifications.openehr.org/releases/RM/Release-1.1.0/ehr.html#_ehr_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "EHR.ehr_access.id.value"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "StructureDefinition",
+    "extension": [
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
+        "valueString": "openehr_schema_version"
+      }
+    ],
+    "title": "openEHR Store Schema Version",
+    "description": "Implementation table recording the versions of this database schema that have been applied. Not part of the openEHR Reference Model.",
+    "differential": {
+      "element": [
+        {
+          "path": "openehr_schema_version",
+          "short": "openEHR Store Schema Version",
+          "definition": "Implementation table recording the versions of this database schema that have been applied. Not part of the openEHR Reference Model."
+        },
+        {
+          "path": "openehr_schema_version.version",
+          "short": "Schema version",
+          "definition": "Version number of the database schema."
+        },
+        {
+          "path": "openehr_schema_version.applied_text",
+          "short": "Applied time",
+          "definition": "Time this schema version was applied, as ISO 8601 date-time text."
+        },
+        {
+          "path": "openehr_schema_version.applied_utc",
+          "short": "Applied time (UTC epoch seconds)",
+          "definition": "Time this schema version was applied, as whole seconds since the Unix epoch (UTC).",
+          "meaningWhenMissing": "NULL means no UTC value was derived from `applied_text`."
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "StructureDefinition",
+    "extension": [
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
+        "valueString": "openehr_version"
+      }
+    ],
+    "title": "openEHR Version",
+    "description": "One row per committed version. The parts of the version identifier, the commit audit (`audit_*`) and the content (`data_json`) are stored in separate columns, alongside this implementation's tamper-evidence chain (`chain_*`).\n\nopenEHR `VERSION`: Abstract model of one Version within a Version container, containing data, commit audit trail, and the identifier of its Contribution.\n\nSource: openEHR RM Release-1.1.0, Common Information Model (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_version_class).",
+    "copyright": "Definitions quoted verbatim from the openEHR specifications, © openEHR Foundation, licensed under Creative Commons Attribution-NoDerivs 3.0 Unported (https://creativecommons.org/licenses/by-nd/3.0/). Other text describes this database's implementation.",
+    "mapping": [
+      {
+        "identity": "openehr",
+        "uri": "https://specifications.openehr.org/",
+        "name": "openEHR Reference Model path"
+      }
+    ],
+    "differential": {
+      "element": [
+        {
+          "path": "openehr_version",
+          "short": "openEHR Version",
+          "definition": "One row per committed version. The parts of the version identifier, the commit audit (`audit_*`) and the content (`data_json`) are stored in separate columns, alongside this implementation's tamper-evidence chain (`chain_*`).\n\nopenEHR `VERSION`: Abstract model of one Version within a Version container, containing data, commit audit trail, and the identifier of its Contribution."
+        },
+        {
+          "path": "openehr_version.uid",
+          "short": "Version identifier",
+          "definition": "Unique identifier of this `VERSION`, in the form of an `{object_id, a version_tree_id, creating_system_id}` triple, where the `object_id` has the same value as the containing `VERSIONED_OBJECT uid`.",
+          "comment": "Stored in `OBJECT_VERSION_ID` lexical form, `object_id::creating_system_id::version_tree_id`.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSION.uid()` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_version_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.uid().value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.versioned_object_uid",
+          "short": "Versioned object identifier",
+          "definition": "Unique identifier for logical object of which this identifier identifies one version; normally the `object_id` will be the unique identifier of the version container containing the version referred to by this `OBJECT_VERSION_ID` instance.",
+          "comment": "The `object_id` part of `uid`; references `openehr_versioned_object.uid`.\n\nDefinition: openEHR BASE Release-1.2.0, Base Types, `OBJECT_VERSION_ID.object_id()` (https://specifications.openehr.org/releases/BASE/Release-1.2.0/base_types.html#_object_version_id_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.uid().object_id()"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.creating_system_id",
+          "short": "Creating system",
+          "definition": "Identifier of the system that created the Version corresponding to this Object version id.",
+          "comment": "The `creating_system_id` part of `uid`.\n\nDefinition: openEHR BASE Release-1.2.0, Base Types, `OBJECT_VERSION_ID.creating_system_id()` (https://specifications.openehr.org/releases/BASE/Release-1.2.0/base_types.html#_object_version_id_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.uid().creating_system_id()"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.trunk_version",
+          "short": "Trunk version number",
+          "definition": "Trunk version number; numbering starts at 1.",
+          "comment": "Integer form of the trunk part of `uid`.\n\nDefinition: openEHR BASE Release-1.2.0, Base Types, `VERSION_TREE_ID.trunk_version()` (https://specifications.openehr.org/releases/BASE/Release-1.2.0/base_types.html#_version_tree_id_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.uid().version_tree_id().trunk_version()"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.branch_number",
+          "short": "Branch number",
+          "definition": "Number of branch from the trunk point; numbering starts at 1.",
+          "comment": "Integer form of the branch number part of `uid`. Trunk versions, which have no branch part, store 0 (inferred from the sample data).\n\nDefinition: openEHR BASE Release-1.2.0, Base Types, `VERSION_TREE_ID.branch_number()` (https://specifications.openehr.org/releases/BASE/Release-1.2.0/base_types.html#_version_tree_id_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.uid().version_tree_id().branch_number()"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.branch_version",
+          "short": "Branch version",
+          "definition": "Version of the branch; numbering starts at 1.",
+          "comment": "Integer form of the branch version part of `uid`. Trunk versions, which have no branch part, store 0 (inferred from the sample data).\n\nDefinition: openEHR BASE Release-1.2.0, Base Types, `VERSION_TREE_ID.branch_version()` (https://specifications.openehr.org/releases/BASE/Release-1.2.0/base_types.html#_version_tree_id_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.uid().version_tree_id().branch_version()"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.preceding_version_uid",
+          "short": "Preceding version identifier",
+          "definition": "Unique identifier of the version of which this version is a modification; Void if this is the first version.",
+          "comment": "Stored in `OBJECT_VERSION_ID` lexical form.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSION.preceding_version_uid()` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_version_class).",
+          "meaningWhenMissing": "NULL means this is the first version.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.preceding_version_uid().value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.lifecycle_state_code",
+          "short": "Lifecycle state code",
+          "definition": "Lifecycle state of this version; coded by openEHR vocabulary `version lifecycle state`.",
+          "comment": "Stores only the openEHR terminology code (`DV_CODED_TEXT.defining_code.code_string`).\n\nCodes (openEHR terminology, Version Lifecycle State): `532` complete, `553` incomplete, `523` deleted, `800` inactive, `801` abandoned.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSION.lifecycle_state()` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_version_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.lifecycle_state().defining_code.code_string"
+            }
+          ],
+          "binding": {
+            "strength": "extensible",
+            "valueSet": "https://specifications.openehr.org/fhir/valueset-version_lifecycle_state|3.1.0",
+            "description": "openEHR terminology group: Version Lifecycle State."
+          }
+        },
+        {
+          "path": "openehr_version.is_deleted",
+          "short": "Logically deleted flag",
+          "definition": "1 if this version marks the versioned object as logically deleted, otherwise 0.",
+          "comment": "Implementation flag. openEHR represents deletion with lifecycle state and audit change type `523|deleted|`; how this flag is set is not visible from the schema."
+        },
+        {
+          "path": "openehr_version.contribution_uid",
+          "short": "Contribution identifier",
+          "definition": "Contribution in which this version was added.",
+          "comment": "Stores only the referenced Contribution's identifier; references `openehr_contribution.uid`.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSION.contribution` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_version_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.contribution.id.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.audit_system_id",
+          "short": "Commit system",
+          "definition": "Identifier of the logical EHR system where the change was committed. This is almost always owned by the organisation legally responsible for the EHR, and is distinct from any application, or any hosting infrastructure.",
+          "comment": "Definition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.system_id` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.commit_audit.system_id"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.audit_change_type_code",
+          "short": "Change type code",
+          "definition": "Type of change. Coded using the openEHR Terminology audit change type group.",
+          "comment": "Commit audit of this version. Stores only the openEHR terminology code.\n\nCodes (openEHR terminology, Audit Change Type): `249` creation, `250` amendment, `251` modification, `252` synthesis, `523` deleted, `666` attestation, `816` restoration, `817` format conversion, `253` unknown.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.change_type` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.commit_audit.change_type.defining_code.code_string"
+            }
+          ],
+          "binding": {
+            "strength": "extensible",
+            "valueSet": "https://specifications.openehr.org/fhir/valueset-audit_change_type|3.1.0",
+            "description": "openEHR terminology group: Audit Change Type."
+          }
+        },
+        {
+          "path": "openehr_version.audit_committer_name",
+          "short": "Committer name",
+          "definition": "Identity and optional reference into identity management service, of user who committed the item.",
+          "comment": "Commit audit of this version. Stores only the committer's human-readable name (`PARTY_IDENTIFIED.name`).\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.committer` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "meaningWhenMissing": "NULL means the committer has no recorded name, e.g. `PARTY_SELF`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.commit_audit.committer.name"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.audit_time_committed_text",
+          "short": "Commit time",
+          "definition": "Time of committal of the item.",
+          "comment": "Commit audit of this version. ISO 8601 date-time text (`DV_DATE_TIME.value`) as recorded.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.time_committed` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.commit_audit.time_committed.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.audit_time_committed_utc",
+          "short": "Commit time (UTC epoch seconds)",
+          "definition": "Time of committal of this version, as whole seconds since the Unix epoch (UTC).",
+          "comment": "Implementation column normalised from `audit_time_committed_text` for ordering and range queries.",
+          "meaningWhenMissing": "NULL means no UTC value was derived from `audit_time_committed_text`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.commit_audit.time_committed.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.data_json",
+          "short": "Version content (JSON)",
+          "definition": "The data of this Version. Original content of this Version.",
+          "comment": "openEHR canonical JSON serialisation of the content (with `_type` discriminators), e.g. a `COMPOSITION`.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSION.data()` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_version_class).",
+          "meaningWhenMissing": "NULL means the version holds no content, e.g. a deletion.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.data()"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.audit_description",
+          "short": "Commit reason",
+          "definition": "Reason for committal. This may be used to qualify the value in the `change_type` field. For example, if the change affects only the EHR directory, this field might be used to indicate 'Folder \"episode 2018-02-16\" added' or similar.",
+          "comment": "Commit audit of this version. Stores the text value only.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `AUDIT_DETAILS.description` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_audit_details_class).",
+          "meaningWhenMissing": "NULL means no reason was recorded.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.commit_audit.description.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.signature",
+          "short": "Version signature",
+          "definition": "OpenPGP digital signature or digest of content committed in this Version.",
+          "comment": "Definition: openEHR RM Release-1.1.0, Common Information Model, `VERSION.signature` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_version_class).",
+          "meaningWhenMissing": "NULL means the version is not signed.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSION.signature"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.attestations_json",
+          "short": "Attestations (JSON)",
+          "definition": "Set of attestations relating to this version.",
+          "comment": "JSON array serialisation of the `ATTESTATION` list.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `ORIGINAL_VERSION.attestations` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_original_version_class).",
+          "meaningWhenMissing": "NULL means there are no attestations.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "ORIGINAL_VERSION.attestations"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.other_input_version_uids_json",
+          "short": "Merged input versions (JSON)",
+          "definition": "Identifiers of other versions whose content was merged into this version, if any.",
+          "comment": "JSON array of `OBJECT_VERSION_ID` values.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `ORIGINAL_VERSION.other_input_version_uids` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_original_version_class).",
+          "meaningWhenMissing": "NULL means the version was not merged from other versions.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "ORIGINAL_VERSION.other_input_version_uids"
+            }
+          ]
+        },
+        {
+          "path": "openehr_version.chain_previous",
+          "short": "Previous chain digest",
+          "definition": "Digest of the preceding entry in this implementation's tamper-evidence chain of committed versions.",
+          "comment": "Implementation column; not part of the openEHR Reference Model. Meaning inferred from the column name; the chaining algorithm is not visible from the schema."
+        },
+        {
+          "path": "openehr_version.chain_content",
+          "short": "Chained content digest",
+          "definition": "Digest of this version's content as entered into this implementation's tamper-evidence chain.",
+          "comment": "Implementation column; not part of the openEHR Reference Model. Meaning inferred from the column name; the chaining algorithm is not visible from the schema."
+        },
+        {
+          "path": "openehr_version.chain_digest",
+          "short": "Chain digest",
+          "definition": "Digest of this entry in this implementation's tamper-evidence chain, combining the previous digest and this version's content digest.",
+          "comment": "Implementation column; not part of the openEHR Reference Model. Meaning inferred from the column name; the chaining algorithm is not visible from the schema."
+        },
+        {
+          "path": "openehr_version.chain_tag_key_id",
+          "short": "Chain tag key identifier",
+          "definition": "Identifier of the key used to compute `chain_tag_mac`.",
+          "comment": "Implementation column; not part of the openEHR Reference Model. Meaning inferred from the column name.",
+          "meaningWhenMissing": "NULL means the chain entry is not tagged with a MAC."
+        },
+        {
+          "path": "openehr_version.chain_tag_mac",
+          "short": "Chain tag MAC",
+          "definition": "Message authentication code over this chain entry, computed with the key identified by `chain_tag_key_id`.",
+          "comment": "Implementation column; not part of the openEHR Reference Model. Meaning inferred from the column name.",
+          "meaningWhenMissing": "NULL means the chain entry is not tagged with a MAC."
+        }
+      ]
+    }
+  },
+  {
+    "resourceType": "StructureDefinition",
+    "extension": [
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
+        "valueString": "openehr_versioned_object"
+      }
+    ],
+    "title": "openEHR Versioned Object",
+    "description": "One row per version container (e.g. a `VERSIONED_COMPOSITION`) in an EHR. Its versions are rows of `openehr_version`.\n\nopenEHR `VERSIONED_OBJECT`: Version control abstraction, defining semantics for versioning one complex object.\n\nSource: openEHR RM Release-1.1.0, Common Information Model (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_versioned_object_class).",
+    "copyright": "Definitions quoted verbatim from the openEHR specifications, © openEHR Foundation, licensed under Creative Commons Attribution-NoDerivs 3.0 Unported (https://creativecommons.org/licenses/by-nd/3.0/). Other text describes this database's implementation.",
+    "mapping": [
+      {
+        "identity": "openehr",
+        "uri": "https://specifications.openehr.org/",
+        "name": "openEHR Reference Model path"
+      }
+    ],
+    "differential": {
+      "element": [
+        {
+          "path": "openehr_versioned_object",
+          "short": "openEHR Versioned Object",
+          "definition": "One row per version container (e.g. a `VERSIONED_COMPOSITION`) in an EHR. Its versions are rows of `openehr_version`.\n\nopenEHR `VERSIONED_OBJECT`: Version control abstraction, defining semantics for versioning one complex object."
+        },
+        {
+          "path": "openehr_versioned_object.uid",
+          "short": "Versioned object identifier",
+          "definition": "Unique identifier of this version container in the form of a UID with no extension. This id will be the same in all instances of the same container in a distributed environment, meaning that it can be understood as the uid of the virtual version tree.",
+          "comment": "Stored as the `HIER_OBJECT_ID` value.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSIONED_OBJECT.uid` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_versioned_object_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSIONED_OBJECT.uid.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_versioned_object.ehr_id",
+          "short": "Owning EHR identifier",
+          "definition": "Reference to object to which this version container belongs, e.g. the id of the containing EHR or other relevant owning entity.",
+          "comment": "Stores the identifier of the owning EHR (`openehr_ehr.ehr_id`).\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSIONED_OBJECT.owner_id` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_versioned_object_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSIONED_OBJECT.owner_id.id.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_versioned_object.rm_type",
+          "short": "Versioned content RM type",
+          "definition": "Name of the openEHR Reference Model class of the content versioned in this container, e.g. `COMPOSITION`, `EHR_STATUS`, `EHR_ACCESS` or `FOLDER`.",
+          "comment": "Implementation column; the RM expresses this as the generic parameter of `VERSIONED_OBJECT<T>`."
+        },
+        {
+          "path": "openehr_versioned_object.time_created_text",
+          "short": "Creation time",
+          "definition": "Time of initial creation of this versioned object.",
+          "comment": "ISO 8601 date-time text (`DV_DATE_TIME.value`) as recorded.\n\nDefinition: openEHR RM Release-1.1.0, Common Information Model, `VERSIONED_OBJECT.time_created` (https://specifications.openehr.org/releases/RM/Release-1.1.0/common.html#_versioned_object_class).",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSIONED_OBJECT.time_created.value"
+            }
+          ]
+        },
+        {
+          "path": "openehr_versioned_object.time_created_utc",
+          "short": "Creation time (UTC epoch seconds)",
+          "definition": "Time of initial creation of this versioned object, as whole seconds since the Unix epoch (UTC).",
+          "comment": "Implementation column normalised from `time_created_text` for ordering and range queries.",
+          "meaningWhenMissing": "NULL means no UTC value was derived from `time_created_text`.",
+          "mapping": [
+            {
+              "identity": "openehr",
+              "map": "VERSIONED_OBJECT.time_created.value"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
