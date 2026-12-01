@@ -17,6 +17,7 @@ test("playground serves its browser assets and discovers model bindings without 
   for (const [path, media] of [
     ["/playground/", "text/html"], ["/playground/playground.css", "text/css"],
     ["/playground/app.js", "text/javascript"], ["/playground/workspace.js", "text/javascript"],
+    ["/playground/highlight.js", "text/javascript"],
   ]) {
     const response = await fetch(base + path);
     assert.equal(response.status, 200);

@@ -67,7 +67,7 @@
             <p class="eyebrow" id="artifact-kind"></p><h2 id="artifact-title"></h2><p class="canonical" id="artifact-canonical"></p>
             <p class="help" id="artifact-notice"></p>
             <div class="toolbar"><button type="button" id="artifact-load-sql">Load into SQL workspace</button><button type="button" id="artifact-use-operation">Use in FHIR operations</button><button type="button" id="artifact-save" class="primary">Save changes</button><button type="button" id="artifact-download">Download JSON</button></div>
-            <label for="artifact-json">FHIR artifact JSON</label><textarea id="artifact-json" class="code-editor" rows="26" spellcheck="false"></textarea>
+            <label for="artifact-json">FHIR artifact JSON</label><textarea id="artifact-json" class="code-editor" data-language="json" rows="26" spellcheck="false"></textarea>
           </article>
         </section>
         <section id="sql-pane" class="workspace-pane" aria-labelledby="sql-title" hidden>
@@ -86,17 +86,17 @@
               <div class="dependency-picker"><label class="sr-only" for="dependency-source">Dependency artifact</label><select id="dependency-source"></select><button type="button" id="add-dependency">Add dependency</button></div>
               <div id="dependencies"></div>
             </details>
-            <label for="sql-editor">SQL statement</label><textarea id="sql-editor" class="code-editor sql-editor" rows="12" spellcheck="false">SELECT 1 AS example;</textarea>
+            <label for="sql-editor">SQL statement</label><textarea id="sql-editor" class="code-editor sql-editor" data-language="sql" rows="12" spellcheck="false">SELECT 1 AS example;</textarea>
             <details><summary>Query parameters</summary>
               <p class="help">Use <code>use: "in"</code> for a named SQL placeholder such as <code>:minimum_cost</code>. Use <code>{"name":"total","type":"decimal","use":"out","min":1,"max":"1"}</code> to declare an output alias; do not supply it as an input value.</p>
-              <label for="parameter-declarations">Parameter declarations (JSON array)</label><textarea id="parameter-declarations" class="code-editor" rows="5" spellcheck="false">[]</textarea>
-              <label for="sql-parameters">Input values (FHIR Parameters)</label><textarea id="sql-parameters" class="code-editor" rows="6" spellcheck="false">{"resourceType":"Parameters","parameter":[]}</textarea>
+              <label for="parameter-declarations">Parameter declarations (JSON array)</label><textarea id="parameter-declarations" class="code-editor" data-language="json" rows="5" spellcheck="false">[]</textarea>
+              <label for="sql-parameters">Input values (FHIR Parameters)</label><textarea id="sql-parameters" class="code-editor" data-language="json" rows="6" spellcheck="false">{"resourceType":"Parameters","parameter":[]}</textarea>
             </details>
             <div class="toolbar"><label for="sql-limit">Result row limit</label><input id="sql-limit" class="number-input" type="number" min="0" value="100"><button type="button" id="run-sql" class="primary">Run SQL</button><button type="button" id="generate-library">Generate Library</button><button type="button" id="save-library">Save Library</button><button type="button" id="sql-to-operation">Use in FHIR operations</button></div>
             <p class="help">Generate does not execute or save SQL. Save persists only the artifact; it does not create a physical SQL view. The workspace writes one SQLite SQL attachment, replacing any previous SQL dialect variants while retaining non-SQL attachments and unrelated metadata. Running checks dependencies, bindings and read-only SQL.</p>
           </article>
           <article class="play-panel"><h2>Query results</h2><p id="sql-result-status" class="help">No query run yet.</p><div id="sql-results"></div></article>
-          <article class="play-panel"><div class="panel-heading"><h2>Generated FHIR artifact</h2><button type="button" id="generated-download" disabled>Download JSON</button></div><label for="generated-json">SQLQuery / SQLView Library JSON</label><textarea id="generated-json" class="code-editor" rows="18" readonly spellcheck="false" placeholder="Generate a Library to inspect its JSON."></textarea></article>
+          <article class="play-panel"><div class="panel-heading"><h2>Generated FHIR artifact</h2><button type="button" id="generated-download" disabled>Download JSON</button></div><label for="generated-json">SQLQuery / SQLView Library JSON</label><textarea id="generated-json" class="code-editor" data-language="json" rows="18" readonly spellcheck="false" placeholder="Generate a Library to inspect its JSON."></textarea></article>
         </section>
         <section id="operations-pane" class="workspace-pane" aria-labelledby="operations-title" hidden>
           <article class="play-panel">
@@ -107,7 +107,7 @@
             </div>
             <div id="reference-subject" hidden><label for="operation-reference">Stored Library or ViewDefinition</label><select id="operation-reference"></select></div>
             <div id="canonical-subject" hidden><label for="operation-canonical">Subject canonical (optionally |version)</label><input id="operation-canonical" type="url"></div>
-            <div id="inline-subject" hidden><label for="operation-inline">Inline Library or ViewDefinition JSON</label><textarea id="operation-inline" class="code-editor" rows="12" spellcheck="false"></textarea></div>
+            <div id="inline-subject" hidden><label for="operation-inline">Inline Library or ViewDefinition JSON</label><textarea id="operation-inline" class="code-editor" data-language="json" rows="12" spellcheck="false"></textarea></div>
             <div class="form-grid">
               <div><label for="operation-format">Output format</label><select id="operation-format"><option value="json">JSON</option><option value="ndjson">NDJSON</option><option value="csv">CSV</option></select></div>
               <div id="run-limit-field"><label for="operation-limit">Row limit ($sql-run only)</label><input id="operation-limit" type="number" min="0" value="100"></div>
@@ -117,14 +117,14 @@
             <div class="toolbar"><label class="check"><input id="operation-header" type="checkbox" checked> CSV header</label><label id="envelope-field" class="check"><input id="operation-envelope" type="checkbox"> FHIR Binary response envelope</label></div>
             <p class="help">Run and export use the same row formats. In JSON and NDJSON, a modeled integer64 is always a string (even &quot;1&quot;); integer and decimal are numbers, and SQL NULL is null. CSV keeps raw cells, quotes and CRLF. In an export manifest, location is the polling URL; output.location downloads the file.</p>
             <details><summary>Parameters and supporting context</summary>
-              <label for="operation-parameters">Input values (FHIR Parameters; Library subjects only)</label><textarea id="operation-parameters" class="code-editor" rows="6" spellcheck="false">{"resourceType":"Parameters","parameter":[]}</textarea>
-              <label for="operation-context">Inline context (JSON array)</label><textarea id="operation-context" class="code-editor" rows="6" spellcheck="false">[]</textarea>
+              <label for="operation-parameters">Input values (FHIR Parameters; Library subjects only)</label><textarea id="operation-parameters" class="code-editor" data-language="json" rows="6" spellcheck="false">{"resourceType":"Parameters","parameter":[]}</textarea>
+              <label for="operation-context">Inline context (JSON array)</label><textarea id="operation-context" class="code-editor" data-language="json" rows="6" spellcheck="false">[]</textarea>
             </details>
             <div class="toolbar"><button type="button" id="build-operation">Build request</button><button type="button" id="send-operation" class="primary">Send operation</button><button type="button" id="describe-result">Describe result</button><button type="button" id="operation-profile">Operation profile</button><label class="check"><input id="use-edited-request" type="checkbox"> Send edited JSON below instead of form values</label></div>
             <p class="help">Describe uses the selected subject and context only. It prepares the query without reading rows, binding input values or saving a Library. Operation profile describes this subject’s system-level $sql-run.</p>
             <p class="help">The builder handles one export subject. For multiple subjects or additional supported parameters, edit the request JSON and enable &ldquo;Send edited JSON&rdquo;.</p>
-            <pre id="operation-http" tabindex="0" aria-label="Operation HTTP request">POST /$sql-run</pre>
-            <label for="operation-request">FHIR Parameters request body</label><textarea id="operation-request" class="code-editor" rows="16" spellcheck="false" placeholder="Build a request or paste a Parameters resource."></textarea>
+            <pre id="operation-http" tabindex="0" aria-label="Operation HTTP request"><span class="tok-keyword">POST</span> /$sql-run</pre>
+            <label for="operation-request">FHIR Parameters request body</label><textarea id="operation-request" class="code-editor" data-language="json" rows="16" spellcheck="false" placeholder="Build a request or paste a Parameters resource."></textarea>
           </article>
           <article class="play-panel"><h2>Operation response</h2><p id="operation-response-status" class="help">No operation sent yet.</p>
             <div class="toolbar" id="export-controls" hidden><button type="button" id="check-export">Check export status</button><button type="button" id="delete-export">Cancel / delete export</button></div>

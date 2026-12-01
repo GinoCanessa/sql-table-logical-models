@@ -2,6 +2,8 @@ import type { Artifact, FhirObject } from "../src/fhir.js";
 import type { PlaygroundArtifact, PlaygroundCatalog, PlaygroundRelation, TablePreview } from "../src/playground.js";
 import { buildDescribe, buildOperation, canonical, dependencyLabel, parseArray, parseObject, subjectPart } from "./workspace.js";
 import type { Dependency } from "./workspace.js";
+import { attachHighlighting, guessLanguage, renderHighlighted } from "./highlight.js";
+import type { Language } from "./highlight.js";
 
 type Fetcher = (path: string, init?: RequestInit) => Promise<Response>;
 type Pane = "explore" | "sql" | "operations";
@@ -52,6 +54,14 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
   let rowsVersion = 0;
   let disposed = false;
 
+  function code(target: string | HTMLElement, text: string, language: Language) {
+    renderHighlighted(typeof target === "string" ? el(target) : target, text, language);
+  }
+
+  for (const area of doc.querySelectorAll<HTMLTextAreaElement>("textarea[data-language]")) {
+    listeners.push(attachHighlighting(area, area.dataset.language as Language));
+  }
+
   function status(message: string) {
     el("status").textContent = message;
   }
@@ -59,7 +69,8 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
   function showError(error: unknown) {
     el("error-panel").hidden = false;
     el("error-message").textContent = error instanceof Error ? error.message : String(error);
-    el("error-detail").textContent = error instanceof ApiError ? typeof error.payload === "string" ? error.payload : pretty(error.payload) : "";
+    const detail = error instanceof ApiError ? typeof error.payload === "string" ? error.payload : pretty(error.payload) : "";
+    code("error-detail", detail, guessLanguage(detail));
     status("Action failed. See the error details above.");
   }
 
@@ -262,8 +273,8 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
     el("table-title").textContent = value.name;
     el("table-kind").textContent = `SQLite ${value.kind} / source is read-only`;
     el("table-canonical").textContent = value.canonical;
-    el("table-ddl").textContent = value.ddl;
-    el("table-keys").textContent = pretty({ foreignKeys: value.foreignKeys, indexes: value.indexes });
+    code("table-ddl", value.ddl, "sql");
+    code("table-keys", pretty({ foreignKeys: value.foreignKeys, indexes: value.indexes }), "json");
     el("table-columns").replaceChildren(makeTable(["name", "declaredType", "nullable", "primaryKeyPosition", "defaultSql", "generated"],
       value.columns.map((c) => ({ ...c })), `${value.name}: schema`));
     el("table-rows").replaceChildren();
@@ -465,8 +476,8 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
 
   function updateHttpPreview(operation = select("operation-kind").value, envelope = input("operation-envelope").checked) {
     const exporting = operation === "sql-export";
-    el("operation-http").textContent = `POST /$${operation}\nContent-Type: application/fhir+json\n` +
-      (exporting ? "Prefer: respond-async" : `Accept: ${envelope ? "application/fhir+json" : "*/*"}`);
+    code("operation-http", `POST /$${operation}\nContent-Type: application/fhir+json\n` +
+      (exporting ? "Prefer: respond-async" : `Accept: ${envelope ? "application/fhir+json" : "*/*"}`), "http");
   }
 
   function sameOriginUrl(value: string, pattern: RegExp): string {
@@ -476,7 +487,9 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
   }
 
   function renderResponse(data: unknown, raw: string) {
-    el("operation-response").textContent = typeof data === "object" && data !== null ? pretty(data) : raw;
+    const fallback: Language = select("operation-format").value === "csv" ? "csv" : "text";
+    const text = typeof data === "object" && data !== null ? pretty(data) : raw;
+    code("operation-response", text, guessLanguage(text, fallback));
     renderRows("operation-results", data);
     el("export-downloads").replaceChildren();
     if (record(data) && data.resourceType === "Binary" && typeof data.data === "string") {
@@ -484,7 +497,7 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
       const pre = doc.createElement("pre");
       pre.tabIndex = 0;
       pre.setAttribute("aria-label", "Decoded Binary content");
-      pre.textContent = decoded;
+      code(pre, decoded, guessLanguage(decoded, data.contentType === "text/csv" ? "csv" : "text"));
       el("operation-results").append(pre);
     }
     if (record(data) && data.resourceType === "Parameters" && Array.isArray(data.parameter)) {
