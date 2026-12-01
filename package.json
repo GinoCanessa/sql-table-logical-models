@@ -21,7 +21,9 @@
     "start": "npm run build && node dist/src/cli.js serve",
     "demo": "npm run build && node dist/src/cli.js demo",
     "openehr:extract": "npm run build && node dist/scripts/openehr/extract.js",
-    "openehr:generate": "npm run build && node dist/scripts/openehr/generate.js"
+    "openehr:generate": "npm run build && node dist/scripts/openehr/generate.js",
+    "omop:extract": "npm run build && node dist/scripts/omop/extract.js",
+    "omop:generate": "npm run build && node dist/scripts/omop/generate.js"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",

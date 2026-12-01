@@ -112,6 +112,10 @@ npm start -- --database .\.data\demo.sqlite --annotations .\examples\annotations
 
 [examples/openehr](examples/openehr/README.md) documents a small openEHR store from the openEHR specifications. A curated column mapping and verbatim openEHR definitions generate annotations (labels, definitions, RM path mappings, vocabulary bindings) and one ViewDefinition per table. `npm run openehr:generate` regenerates them; the tests fail if they are stale.
 
+### OMOP CDM example
+
+[examples/omop](examples/omop/README.md) documents an OMOP CDM v5.4 database with Athena vocabularies from the OHDSI CDM specification. The multi-GB database stays in `.data/OMOP.db` and is not copied. Each column gets a label, the CDM definition, ETL conventions, CDM datatype and foreign-key facts, notes on how this database stores the value, and a mapping to its CDM field. Each table also gets one ViewDefinition. `npm run omop:generate` regenerates them. The tests fail if they are stale, and skip when the database is absent.
+
 ### Curated clinic model
 
 ```json
