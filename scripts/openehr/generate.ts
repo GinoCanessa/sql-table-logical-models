@@ -74,15 +74,15 @@ const fail = (where: string, why: string): never => { throw new Error(`${where}:
 /** Checks that the mapping covers exactly the database's tables and columns. */
 function checkCoverage(schema: SqlSchema, mapping: Mapping): void {
   const problems: string[] = [];
-  const tables = new Map(schema.relations.map((r) => [r.name, r]));
-  for (const relation of schema.relations) {
-    const t = mapping.tables[relation.name];
-    if (!t) { problems.push(`table ${relation.name} is not mapped`); continue; }
-    for (const column of relation.columns) if (!t.columns[column.name]) problems.push(`column ${relation.name}.${column.name} is not mapped`);
+  const tables = new Map(schema.relationalTables.map((r) => [r.name, r]));
+  for (const relationalTable of schema.relationalTables) {
+    const t = mapping.tables[relationalTable.name];
+    if (!t) { problems.push(`table ${relationalTable.name} is not mapped`); continue; }
+    for (const column of relationalTable.columns) if (!t.columns[column.name]) problems.push(`column ${relationalTable.name}.${column.name} is not mapped`);
     for (const [name, c] of Object.entries(t.columns)) {
-      const column = relation.columns.find((x) => x.name === name);
-      if (!column) problems.push(`mapped column ${relation.name}.${name} is not in the database`);
-      else if (c.meaningWhenMissing && !column.nullable) problems.push(`${relation.name}.${name} is NOT NULL but has meaningWhenMissing`);
+      const column = relationalTable.columns.find((x) => x.name === name);
+      if (!column) problems.push(`mapped column ${relationalTable.name}.${name} is not in the database`);
+      else if (c.meaningWhenMissing && !column.nullable) problems.push(`${relationalTable.name}.${name} is NOT NULL but has meaningWhenMissing`);
     }
   }
   for (const name of Object.keys(mapping.tables)) if (!tables.has(name)) problems.push(`mapped table ${name} is not in the database`);
@@ -96,18 +96,18 @@ export function generate(database: string, mappingValue: unknown, defs: Definiti
   const base = createLogicalModels(schema, { baseUrl: mapping.base });
   const annotations: FhirObject[] = [];
   const views: FhirObject[] = [];
-  for (const relation of schema.relations) {
-    const t = mapping.tables[relation.name]!;
-    const bound = base.bindings.find((b) => b.table === relation.name)!;
+  for (const relationalTable of schema.relationalTables) {
+    const t = mapping.tables[relationalTable.name]!;
+    const bound = base.bindings.find((b) => b.table === relationalTable.name)!;
     const model = bound.model;
     const logical = new Map([...bound.columns].map(([name, physical]) => [physical, name]));
-    const table = tableText(relation.name, t, defs);
-    const columns = relation.columns.map((column) => ({ column, text: columnText(`${relation.name}.${column.name}`, t.columns[column.name]!, defs) }));
+    const table = tableText(relationalTable.name, t, defs);
+    const columns = relationalTable.columns.map((column) => ({ column, text: columnText(`${relationalTable.name}.${column.name}`, t.columns[column.name]!, defs) }));
     const quotes = table.quotes || columns.some((c) => c.text.source);
     const mapped = columns.some((c) => c.text.map);
     annotations.push({
       resourceType: "StructureDefinition",
-      extension: [{ url: `${EXT}/sql-name`, valueString: relation.name }],
+      extension: [{ url: `${EXT}/sql-name`, valueString: relationalTable.name }],
       title: t.title,
       description: table.description,
       ...(quotes ? { copyright: copyright(defs) } : {}),
@@ -125,12 +125,12 @@ export function generate(database: string, mappingValue: unknown, defs: Definiti
         })),
       ] },
     });
-    const id = t.view?.id ?? relation.name.replace(/_/g, "-");
+    const id = t.view?.id ?? relationalTable.name.replace(/_/g, "-");
     views.push({
       resourceType: "ViewDefinition",
       id,
       url: `${mapping.base}/ViewDefinition/${id}`,
-      name: t.view?.name ?? relation.name,
+      name: t.view?.name ?? relationalTable.name,
       title: t.view?.title ?? t.title,
       status: "draft",
       experimental: true,

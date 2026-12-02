@@ -18,7 +18,7 @@ export function operatorExamples() {
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
   const example = /### Curated clinic model\s+```json\s+([\s\S]*?)```/.exec(readme);
   if (!example) throw new Error("Missing curated model example in README");
-  return { person: artifact(JSON.parse(example[1]!)), relations: load("relations") as Record<string, string>,
+  return { person: artifact(JSON.parse(example[1]!)), relationalTables: load("relational-tables") as Record<string, string>,
     annotations: load("annotations") as FhirObject[] };
 }
 

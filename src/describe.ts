@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import type { StatementColumnMetadata } from "node:sqlite";
-import { BINARY_CONTENT_MODEL, EXT, RELATION, SOF_RELATION, SQLITE_CONTENT_TYPE, array, fail, object, sqliteContentTypeExtension } from "./fhir.js";
+import { BINARY_CONTENT_MODEL, EXT, RELATIONAL_TABLE, SOF_RELATION, SQLITE_CONTENT_TYPE, array, fail, object, sqliteContentTypeExtension } from "./fhir.js";
 import type { Artifact, FhirObject } from "./fhir.js";
 import { modelSettings, sqliteType, stableName } from "./models.js";
-import type { ModelOptions, RelationBinding } from "./models.js";
-import { columnElement, primitives, readRelation, relationColumns, requireValid, unknownResult } from "./relation.js";
-import type { ColumnFacts } from "./relation.js";
+import type { ModelOptions, RelationalTableBinding } from "./models.js";
+import { columnElement, primitives, readRelationalTable, relationalTableColumns, requireValid, unknownResult } from "./relational-table.js";
+import type { ColumnFacts } from "./relational-table.js";
 import { quoteIdentifier as q, sqliteNameKey } from "./schema.js";
 
 export function normalized(value: unknown): string {
@@ -20,11 +20,11 @@ export interface Descriptor extends StatementColumnMetadata {
   annotations: FhirObject;
   origin?: string;
 }
-export interface Projection { declaration: FhirObject; binding: RelationBinding }
-export function descriptor(c: StatementColumnMetadata, bindings: RelationBinding[], output?: FhirObject, view?: Projection, curated?: RelationBinding): Descriptor {
-  const sameTable = (b: RelationBinding) => c.table && sqliteNameKey(c.table) === sqliteNameKey(b.table);
+export interface Projection { declaration: FhirObject; binding: RelationalTableBinding }
+export function descriptor(c: StatementColumnMetadata, bindings: RelationalTableBinding[], output?: FhirObject, view?: Projection, curated?: RelationalTableBinding): Descriptor {
+  const sameTable = (b: RelationalTableBinding) => c.table && sqliteNameKey(c.table) === sqliteNameKey(b.table);
   const binding = view?.binding ?? curated ?? bindings.find(sameTable);
-  const source = binding && relationColumns(binding.model).find((col) => view ? col.name === view.declaration.path :
+  const source = binding && relationalTableColumns(binding.model).find((col) => view ? col.name === view.declaration.path :
     c.column && sqliteNameKey(col.physicalName) === sqliteNameKey(c.column));
   // A generated primitive without a declared SQLite type is only an authoring hint.
   const modeled = binding?.curated || source?.sqlTypes.some((s) => s.dialect === SQLITE_CONTENT_TYPE && s.declaredType.trim()) ?
@@ -85,7 +85,7 @@ function ddlType(facts: ColumnFacts): string {
 }
 export interface Contract { model: Artifact; profileId: string; profileUrl: string; ddl: string }
 export function buildContract(subject: Artifact, dependencies: Artifact[], sources: Artifact[], descriptors: Descriptor[],
-  options: ModelOptions, occupied: Artifact[], snapshots: Artifact[], effective: RelationBinding[] = []): Contract {
+  options: ModelOptions, occupied: Artifact[], snapshots: Artifact[], effective: RelationalTableBinding[] = []): Contract {
   const settings = modelSettings(options);
   const base = (options.baseUrl ?? "https://example.org/sql").replace(/\/+$/, "");
   const curated = effective.filter((b) => b.curated).map((b) => [canonical(b.model), b.table, [...b.columns]]);
@@ -100,9 +100,9 @@ export function buildContract(subject: Artifact, dependencies: Artifact[], sourc
     const model: Artifact = {
       resourceType: "StructureDefinition", id, url, name, type: url, status: "draft", experimental: true,
       kind: "logical", abstract: false, derivation: "specialization", fhirVersion: "5.0.0",
-      baseDefinition: settings.relationBase === "sof" ? SOF_RELATION : RELATION,
+      baseDefinition: settings.relationalTableBase === "sof" ? SOF_RELATION : RELATIONAL_TABLE,
       description: "Prepared SQLite result. Unknown expression types are omitted. SQLite does not enforce declared string lengths.",
-      extension: [sqliteContentTypeExtension(), { url: `${EXT}/relation-kind`, valueCode: "result" },
+      extension: [sqliteContentTypeExtension(), { url: `${EXT}/relational-table-kind`, valueCode: "result" },
         ...(subject.url ? [{ url: `${EXT}/describes`, valueCanonical: canonical(subject) }] : [])],
       ...(settings.typeEncoding === "extension" ? {} : { mapping: [{ identity: "sql", name: "SQL storage type" }] }),
       differential: { element: [{ id: name, path: name, min: 0, max: "*" }, ...descriptors.map((c) => ({
@@ -110,7 +110,7 @@ export function buildContract(subject: Artifact, dependencies: Artifact[], sourc
       }))] },
     };
     requireValid(model);
-    const columns = readRelation(model)!.columns.map((facts) =>
+    const columns = readRelationalTable(model)!.columns.map((facts) =>
       [q(facts.physicalName), ddlType(facts), facts.min === 1 ? "NOT NULL" : ""].filter(Boolean).join(" "));
     const ddl = `CREATE TABLE ${q(name)} (\n  ${columns.join(",\n  ")}\n)`;
     model.extension = [...array(model.extension, "extension"), { url: `${EXT}/sql-ddl`, valueString: ddl }];

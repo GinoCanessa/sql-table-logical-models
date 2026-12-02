@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import type { SQLInputValue, SQLOutputValue } from "node:sqlite";
 import { EXT, SOF, SQLITE_CONTENT_TYPE, SQL_TEXT, OperationError, array, extension, fail, isSqlContentType, object, text } from "./fhir.js";
 import type { Artifact, FhirObject, Json } from "./fhir.js";
-import type { ModelOptions, RelationBinding } from "./models.js";
+import type { ModelOptions, RelationalTableBinding } from "./models.js";
 import { buildContract, descriptor, normalized } from "./describe.js";
 import type { Descriptor, Contract, Projection } from "./describe.js";
-import { primitives } from "./relation.js";
+import { primitives } from "./relational-table.js";
 import { quoteIdentifier as q, sqliteNameKey } from "./schema.js";
 import { Catalog, parameters } from "./store.js";
 
@@ -25,7 +25,7 @@ export interface PreparedResult {
 interface BatchSubject { subject: Artifact; parameters?: FhirObject }
 interface BatchOptions { context?: Artifact[]; limit?: number }
 
-interface BoundSource { binding: RelationBinding; sql: string }
+interface BoundSource { binding: RelationalTableBinding; sql: string }
 interface OutputStatement { sql: string; outputs: Map<string, FhirObject>; projections?: Map<string, Projection> }
 interface CompileContext {
   lookup(canonical: string): Artifact;
@@ -251,7 +251,7 @@ export class QueryEngine {
   constructor(
     private readonly database: string,
     readonly catalog: Catalog,
-    readonly bindings: RelationBinding[],
+    readonly bindings: RelationalTableBinding[],
     readonly maxRows = 1000,
     readonly settings: ModelOptions & { verifyOutput?: boolean } = {},
   ) {
@@ -274,7 +274,7 @@ export class QueryEngine {
       }
       const canonical = text(extension(resource, `${EXT}/source`)?.valueCanonical, "ViewDefinition source extension");
       const model = lookup(canonical);
-      if (model.resourceType !== "StructureDefinition") fail(422, "invalid", "ViewDefinition source must be a relation logical model");
+      if (model.resourceType !== "StructureDefinition") fail(422, "invalid", "ViewDefinition source must be a relational table logical model");
       if (resource.resource !== model.name) fail(422, "invalid", "ViewDefinition.resource must match the logical model name");
       const { binding, sql } = sourceFor(model);
       const selects = array(resource.select, "ViewDefinition.select");
@@ -363,18 +363,18 @@ export class QueryEngine {
         graph.set(`${r.resourceType}/${r.id}|${r.url}|${r.version}`, r);
       };
       const projections = new Map<string, Projection>();
-      const effective = new Map<Artifact, RelationBinding>();
-      const sourceScopes = new Map<string, RelationBinding>();
+      const effective = new Map<Artifact, RelationalTableBinding>();
+      const sourceScopes = new Map<string, RelationalTableBinding>();
       const sourceFor = (model: Artifact): BoundSource => {
         const binding = effective.get(model) ?? this.bindings.find((b) => b.model.url === model.url && b.model.version === model.version) ??
-          fail(422, "not-found", `No configured physical relation for ${model.url ?? model.id}`);
-        if (model !== binding.model && normalized(model) !== normalized(binding.model)) fail(422, "invalid", "Unconfigured replacement for a bound Relation");
+          fail(422, "not-found", `No configured physical relational table for ${model.url ?? model.id}`);
+        if (model !== binding.model && normalized(model) !== normalized(binding.model)) fail(422, "invalid", "Unconfigured replacement for a bound RelationalTable");
         effective.set(model, binding);
         const table = `main.${q(binding.table)}`;
         if (!binding.curated) return { binding, sql: `SELECT * FROM ${table}` };
         // columns() knows the physical table, not which logical dependency read it. Mark this
         // read scope for the authorizer, distinct even from identically named user-authored CTEs.
-        const scope = `relation:${randomUUID()}`;
+        const scope = `relationalTable:${randomUUID()}`;
         sourceScopes.set(scope, binding);
         const columns = [...binding.columns].map(([name, physical]) => `${q(physical)} AS ${q(name)}`).join(", ");
         return { binding, sql: `WITH ${q(scope)} AS (SELECT ${columns} FROM ${table}) SELECT ${[...binding.columns.keys()].map(q).join(", ")} FROM ${q(scope)}` };

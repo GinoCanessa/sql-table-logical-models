@@ -1,5 +1,5 @@
 import type { Artifact, FhirObject } from "../src/fhir.js";
-import type { PlaygroundArtifact, PlaygroundCatalog, PlaygroundRelation, TablePreview } from "../src/playground.js";
+import type { PlaygroundArtifact, PlaygroundCatalog, PlaygroundRelationalTable, TablePreview } from "../src/playground.js";
 import { buildDescribe, buildOperation, canonical, dependencyLabel, parseArray, parseObject, subjectPart } from "./workspace.js";
 import type { Dependency } from "./workspace.js";
 import { attachHighlighting, guessLanguage, renderHighlighted } from "./highlight.js";
@@ -41,7 +41,7 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
   const busy = new WeakSet<HTMLButtonElement>();
   let catalog: PlaygroundCatalog | undefined;
   let dependencies: Dependency[] = [];
-  let relation: PlaygroundRelation | undefined;
+  let relationalTable: PlaygroundRelationalTable | undefined;
   let selectedArtifact: PlaygroundArtifact | undefined;
   let generated: Artifact | undefined;
   let sourceLibrary: Artifact | undefined;
@@ -168,17 +168,17 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
   function renderCatalog() {
     const kind = select("browser-kind").value;
     const filter = input("catalog-search").value.toLowerCase();
-    const items = kind === "relations" ?
-      (catalog?.relations ?? []).filter((r) => `${r.name} ${r.canonical}`.toLowerCase().includes(filter)).map((r) => ({
+    const items = kind === "relational-tables" ?
+      (catalog?.relationalTables ?? []).filter((r) => `${r.name} ${r.canonical}`.toLowerCase().includes(filter)).map((r) => ({
         key: `table:${r.name}`, title: r.name, detail: `${r.kind} / ${r.columns.length} columns`,
-        open: () => selectRelation(r),
+        open: () => selectRelationalTable(r),
       })) :
       (catalog?.artifacts ?? []).filter((a) => a.resourceType === kind && `${a.id} ${a.title} ${a.url ?? ""}`.toLowerCase().includes(filter)).map((a) => ({
         key: a.reference, title: a.title, detail: `${a.id} / ${a.generated ? "generated, read-only" : "stored"}`,
         open: () => selectArtifact(a),
       }));
     el("catalog-list").replaceChildren();
-    el("catalog-count").textContent = `${items.length} ${kind === "relations" ? "relations" : "artifacts"}`;
+    el("catalog-count").textContent = `${items.length} ${kind === "relational-tables" ? "relational tables" : "artifacts"}`;
     for (const item of items) {
       const node = doc.createElement("button");
       node.type = "button";
@@ -199,7 +199,7 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
   async function refresh() {
     catalog = await json<PlaygroundCatalog>("/playground/api/catalog");
     if (disposed) return;
-    el("catalog-summary").textContent = `${catalog.relations.length} relations / ${catalog.artifacts.length} artifacts / ${catalog.maxRows} row execution ceiling`;
+    el("catalog-summary").textContent = `${catalog.relationalTables.length} relational tables / ${catalog.artifacts.length} artifacts / ${catalog.maxRows} row execution ceiling`;
     input("table-limit").max = String(Math.min(100, catalog.maxRows));
     input("table-limit").value = String(catalog.pageSize);
     for (const id of ["sql-limit", "operation-limit"]) {
@@ -260,10 +260,10 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
     return region;
   }
 
-  function selectRelation(value: PlaygroundRelation) {
+  function selectRelationalTable(value: PlaygroundRelationalTable) {
     if (!confirmDiscardArtifact()) return;
     selectionVersion++;
-    relation = value;
+    relationalTable = value;
     selectedArtifact = undefined;
     selection = `table:${value.name}`;
     pageOffset = 0;
@@ -287,21 +287,21 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
   }
 
   async function loadRows(offset: number) {
-    if (!relation) throw new Error("Select a table first");
+    if (!relationalTable) throw new Error("Select a table first");
     const token = selectionVersion;
     const version = ++rowsVersion;
     const limit = Number(input("table-limit").value);
-    const params = new URLSearchParams({ name: relation.name, offset: String(offset), limit: String(limit) });
+    const params = new URLSearchParams({ name: relationalTable.name, offset: String(offset), limit: String(limit) });
     const result = await json<TablePreview>(`/playground/api/rows?${params}`);
     if (token !== selectionVersion || version !== rowsVersion || disposed) return;
     pageOffset = result.offset;
     pageLimit = result.limit;
-    el("table-rows").replaceChildren(makeTable(result.columns, result.rows, `${relation.name}: rows`));
+    el("table-rows").replaceChildren(makeTable(result.columns, result.rows, `${relationalTable.name}: rows`));
     el("table-page-status").textContent = result.rows.length ?
       `Showing rows ${result.offset + 1}-${result.offset + result.rows.length}. A full page enables Next; the next page may be empty.` : "No rows at this offset.";
     button("table-previous").disabled = result.offset === 0;
     button("table-next").disabled = !result.mayHaveMore;
-    status(`Loaded ${result.rows.length} rows from ${relation.name}.`);
+    status(`Loaded ${result.rows.length} rows from ${relationalTable.name}.`);
   }
 
   function renderTree(resource: FhirObject) {
@@ -321,7 +321,7 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
     const token = ++selectionVersion;
     const resource = await json<Artifact>(`/${value.reference}`);
     if (token !== selectionVersion || disposed) return;
-    relation = undefined;
+    relationalTable = undefined;
     selectedArtifact = value;
     selection = value.reference;
     showPane("explore");
@@ -338,10 +338,28 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
     inspectedJson = editor("artifact-json").value;
     editor("artifact-json").readOnly = value.generated;
     button("artifact-save").disabled = value.generated;
+    const modeled = modeledRelationalTable(value);
+    button("artifact-show-table").hidden = !modeled;
+    button("artifact-start-sql").hidden = !modeled;
     button("artifact-load-sql").hidden = value.resourceType !== "Library";
     button("artifact-use-operation").hidden = !["Library", "ViewDefinition"].includes(value.resourceType);
     renderCatalog();
     status(`Loaded ${value.reference}.`);
+  }
+
+  function modeledRelationalTable(artifact: PlaygroundArtifact | undefined) {
+    return artifact && catalog?.relationalTables.find((r) => r.modelReference === artifact.reference);
+  }
+
+  function startSql(selected: PlaygroundRelationalTable | undefined) {
+    if (!selected || !confirmDiscardArtifact() || !confirmReplaceSql()) return;
+    resetWorkspace();
+    const model = catalog?.artifacts.find((a) => a.reference === selected.modelReference);
+    if (!model) throw new Error("No model for this table");
+    const label = addDependency(model, selected.name);
+    editor("sql-editor").value = `SELECT * FROM "${label.replaceAll('"', '""')}";`;
+    showPane("sql");
+    status(`Started a query over ${selected.name}.`);
   }
 
   function confirmReplaceSql() {
@@ -590,27 +608,22 @@ export async function initializePlayground(doc: Document = document, fetcher: Fe
   on("table-next", "click", () => loadRows(pageOffset + pageLimit));
   on("table-previous", "click", () => loadRows(Math.max(0, pageOffset - pageLimit)));
   on("table-show-model", "click", async () => {
-    const model = catalog?.artifacts.find((a) => a.reference === relation?.modelReference);
-    if (!model) throw new Error("No logical model found for this relation");
+    const model = catalog?.artifacts.find((a) => a.reference === relationalTable?.modelReference);
+    if (!model) throw new Error("No logical model found for this relational table");
     await selectArtifact(model);
   });
   on("table-add-dependency", "click", () => {
-    const model = catalog?.artifacts.find((a) => a.reference === relation?.modelReference);
-    if (!model || !relation) throw new Error("Select a table first");
-    const label = addDependency(model, relation.name);
+    const model = catalog?.artifacts.find((a) => a.reference === relationalTable?.modelReference);
+    if (!model || !relationalTable) throw new Error("Select a table first");
+    const label = addDependency(model, relationalTable.name);
     showPane("sql");
     status(`Added dependency ${label}. Use "${label.replaceAll('"', '""')}" in SQL.`);
   });
-  on("table-start-sql", "click", () => {
-    if (!relation || !confirmReplaceSql()) return;
-    const selected = relation;
-    resetWorkspace();
-    const model = catalog?.artifacts.find((a) => a.reference === selected.modelReference);
-    if (!model) throw new Error("No model for this table");
-    const label = addDependency(model, selected.name);
-    editor("sql-editor").value = `SELECT * FROM "${label.replaceAll('"', '""')}";`;
-    showPane("sql");
-    status(`Started a query over ${selected.name}.`);
+  on("table-start-sql", "click", () => startSql(relationalTable));
+  on("artifact-start-sql", "click", () => startSql(modeledRelationalTable(selectedArtifact)));
+  on("artifact-show-table", "click", () => {
+    const modeled = modeledRelationalTable(selectedArtifact);
+    if (modeled) selectRelationalTable(modeled);
   });
   on("add-dependency", "click", () => {
     const artifact = catalog?.artifacts.find((a) => a.reference === select("dependency-source").value);

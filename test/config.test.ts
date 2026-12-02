@@ -18,8 +18,8 @@ const parts = (...parameter: FhirObject[]) => ({ resourceType: "Parameters", par
 const cli = fileURLToPath(new URL("../src/cli.js", import.meta.url));
 
 test("configured curated dependency projects only checked columns for Libraries and ViewDefinitions", async (t) => {
-  const { person, relations, annotations } = operatorExamples();
-  const { base, database, store } = await serverFixture(t, { relations, annotations, verifyOutput: true, relationValidation: "warn" });
+  const { person, relationalTables, annotations } = operatorExamples();
+  const { base, database, store } = await serverFixture(t, { relationalTables, annotations, verifyOutput: true, relationalTableValidation: "warn" });
   const initial = readFileSync(database);
   const network = fetch;
   let offServer = 0;
@@ -32,7 +32,7 @@ test("configured curated dependency projects only checked columns for Libraries 
     { url: `${SOF}/StructureDefinition/relation-source`, valueUrl: "https://unreachable.invalid/other" }];
   const put = (model: Artifact) => fetch(`${base}/StructureDefinition/${model.id}`, { ...postBody(model), method: "PUT" });
   const saved = await put(person);
-  assert.equal(saved.status, 201); assert.equal(saved.headers.get("X-Relation-Issue-Count"), "1");
+  assert.equal(saved.status, 201); assert.equal(saved.headers.get("X-Relational-Table-Issue-Count"), "1");
   const lib = (sql: string, source = pin) => sqlLibrary("people", sql, [{ label: "people", resource: source }]);
   const all = lib("SELECT * FROM people ORDER BY person_id");
   const view: Artifact = { ...sample("patient-projection"), resource: "ClinicPerson", extension: [{ url: `${EXT}/source`, valueCanonical: pin }],
@@ -59,7 +59,7 @@ test("configured curated dependency projects only checked columns for Libraries 
   const other = { ...person, version: "2", id: "person-2" };
   assert.equal((await put(other)).status, 201);
   const unbound = await invoke("describe", lib("SELECT * FROM people", person.url + "|2"));
-  assert.equal(unbound.status, 422); assert.match(await unbound.text(), /No configured physical relation/);
+  assert.equal(unbound.status, 422); assert.match(await unbound.text(), /No configured physical relational table/);
   const catalog = await (await fetch(base + "/playground/api/catalog")).json() as PlaygroundCatalog;
   assert.deepEqual([person, other].map((r) => catalog.artifacts.find((a) => a.id === r.id)?.dependency), [true, false]);
   const bad = structuredClone(person);
@@ -81,8 +81,8 @@ test("configuration rejects ambiguous, untyped and semantically incompatible phy
   const setup = fixture(t, 1000, `CREATE TABLE "odd""table" ("a b" INT CHECK (1), missing_type, flag BOOLEAN, day DATE, n INTEGER CHECK(n BETWEEN 0 AND 20));`);
   const { person } = operatorExamples(), pin = person.url + "|1";
   const initial = readFileSync(setup.database);
-  const open = (relations: Record<string, string>, integerType: "integer64" | "integer" | "auto" = "integer64") =>
-    createApp({ database: setup.database, artifacts: setup.artifacts, relations, integerType, relationValidation: "warn" });
+  const open = (relationalTables: Record<string, string>, integerType: "integer64" | "integer" | "auto" = "integer64") =>
+    createApp({ database: setup.database, artifacts: setup.artifacts, relationalTables, integerType, relationalTableValidation: "warn" });
   for (const invalid of [{ [person.url!]: "patient" }, { [pin + "|1"]: "patient" }, { [pin]: "absent" }, { [pin]: "visit_totals" },
     { [pin]: "main.patient" }, { [pin]: ["patient", "visit"] }]) assert.throws(() => open(invalid as Record<string, string>));
   const model = (columns: FhirObject[]): Artifact => ({ ...person, differential: { element: [{ path: "ClinicPerson" }, ...columns] } });
@@ -101,7 +101,7 @@ test("configuration rejects ambiguous, untyped and semantically incompatible phy
     assert.throws(() => open(target), /duplicate physical column|Incompatible|incompatible/i);
   }
   setup.store.put({ ...model([col("a", "a b", "integer64")]), baseDefinition: "urn:unrelated" });
-  assert.throws(() => open(target), /concrete Relation/);
+  assert.throws(() => open(target), /concrete RelationalTable/);
   setup.store.put(model([col("a", "A B", "integer", "INTEGER"), col("v", "n", "integer")]));
   open(target, "integer").close();
   assert.throws(() => open(target, "auto"), /Incompatible/);
@@ -112,7 +112,7 @@ test("configuration rejects ambiguous, untyped and semantically incompatible phy
 
 test("curated descendant resolves against SQLite identifiers, quotes and operator integer policy", async (t) => {
   const { person } = operatorExamples(), pin = person.url + "|1";
-  const { base, store } = await serverFixture(t, { relations: { [pin]: 'ODD"TABLE' }, integerType: "integer" },
+  const { base, store } = await serverFixture(t, { relationalTables: { [pin]: 'ODD"TABLE' }, integerType: "integer" },
     `CREATE TABLE "odd""table" ("id KEY" INT, extra TEXT); INSERT INTO "odd""table" VALUES (40, 'not projected');`);
   const parent = { ...person, id: "ancestor", url: "https://example.org/ancestor", type: "https://example.org/ancestor", baseDefinition: SOF_RELATION };
   store.put(parent);
@@ -129,7 +129,7 @@ test("derive and serve merge the same operator file before publishing any model"
   const { database, directory, artifacts } = fixture(t);
   const { annotations } = operatorExamples();
   const file = join(directory, "annotations.json");
-  const relations = fileURLToPath(new URL("../../examples/relations.json", import.meta.url));
+  const relationalTables = fileURLToPath(new URL("../../examples/relational-tables.json", import.meta.url));
   const target = "https://example.org/sql/StructureDefinition/visit";
   writeFileSync(file, JSON.stringify([...annotations, { url: target, differential: { element: [
     { path: "visit.note", binding: { strength: "preferred" } },
@@ -148,14 +148,14 @@ test("derive and serve merge the same operator file before publishing any model"
   ]);
   assert.deepEqual([note.min, note.max, note.type, note.mapping], [0, "1", [{ code: "string" }],
     [{ identity: "sql", language: SQLITE_CONTENT_TYPE, map: "TEXT" }]]);
-  const child = spawn(process.execPath, [cli, "serve", ...flags, "--relations", relations, "--artifacts", artifacts, "--port", "0"], { stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(process.execPath, [cli, "serve", ...flags, "--relational-tables", relationalTables, "--artifacts", artifacts, "--port", "0"], { stdio: ["ignore", "pipe", "pipe"] });
   const finished = once(child, "close");
   try {
     const [message] = await once(child.stdout, "data", { signal: AbortSignal.timeout(4000) });
     const address = /(http:\/\/127\.0\.0\.1:\d+)\/playground/.exec(String(message))?.[1]; assert.ok(address);
     const served = await fetch(address + "/StructureDefinition/visit", { signal: AbortSignal.timeout(4000) });
     assert.equal(served.status, 200); assert.deepEqual(await served.json(), model);
-    // Prove that the *serve CLI*, not just the API fixture, installed the relations file.
+    // Prove that the *serve CLI*, not just the API fixture, installed the relational tables file.
     const { person } = operatorExamples();
     const saved = await fetch(address + "/StructureDefinition/clinic-person", { ...postBody(person), method: "PUT" });
     assert.equal(saved.status, 201);
@@ -167,7 +167,7 @@ test("derive and serve merge the same operator file before publishing any model"
   const rejected = spawnSync(process.execPath, [cli, "derive", ...flags, "--out", out], { encoding: "utf8" });
   assert.notEqual(rejected.status, 0); assert.match(rejected.stderr, /annotation path/); assert.ok(!existsSync(out));
   writeFileSync(file, '{"https://example.org/person|1":"patient","https://example.org/person\\u007c1":"visit"}');
-  const duplicate = spawnSync(process.execPath, [cli, "serve", "--database", database, "--artifacts", artifacts, "--relations", file, "--port", "0"],
+  const duplicate = spawnSync(process.execPath, [cli, "serve", "--database", database, "--artifacts", artifacts, "--relational-tables", file, "--port", "0"],
     { encoding: "utf8", timeout: 4000 });
   assert.notEqual(duplicate.status, 0); assert.match(duplicate.stderr, /Duplicate configuration key/);
 });
@@ -207,7 +207,7 @@ test("overlays preserve derived facts and warnings and reject contradictions eve
     [patch("visit.note", { example: [{ label: "Wrong representation", valueInteger: 5 }] })],
     [patch("visit.id", { mustSupport: true })],
   ].entries()) {
-    assert.throws(() => createApp({ database, artifacts, annotations: [...annotations, ...overlays], relationValidation: "warn" }).close(), Error, `invalid overlay ${i}`);
+    assert.throws(() => createApp({ database, artifacts, annotations: [...annotations, ...overlays], relationalTableValidation: "warn" }).close(), Error, `invalid overlay ${i}`);
   }
   assert.deepEqual(createLogicalModels(schema), base);
   assert.deepEqual(readFileSync(database), before); assert.equal(noFetch.mock.callCount(), 0);

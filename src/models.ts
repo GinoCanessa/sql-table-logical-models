@@ -1,34 +1,34 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { EXT, RELATION, SOF, SOF_RELATION, SQLITE_CONTENT_TYPE, array, extension, fail, object, sqliteContentTypeExtension, text } from "./fhir.js";
+import { EXT, RELATIONAL_TABLE, SOF, SOF_RELATION, SQLITE_CONTENT_TYPE, array, extension, fail, object, sqliteContentTypeExtension, text } from "./fhir.js";
 import type { Artifact, FhirObject, Json } from "./fhir.js";
-import type { SqlColumn, SqlRelation, SqlSchema } from "./schema.js";
+import type { SqlColumn, SqlRelationalTable, SqlSchema } from "./schema.js";
 import { sqliteNameKey } from "./schema.js";
-import { columnElement, primitiveValue, primitives, relationColumns, requireValid, validBinding } from "./relation.js";
-import type { ColumnFacts, TypeEncoding } from "./relation.js";
+import { columnElement, primitiveValue, primitives, relationalTableColumns, requireValid, validBinding } from "./relational-table.js";
+import type { ColumnFacts, TypeEncoding } from "./relational-table.js";
 
 export interface ModelOptions {
   baseUrl?: string;
   version?: string;
   typeEncoding?: TypeEncoding;
-  relationBase?: "local" | "sof";
+  relationalTableBase?: "local" | "sof";
   integerType?: "integer64" | "integer" | "auto";
   annotations?: FhirObject[];
 }
 
-export function modelSettings(input: { typeEncoding?: string; relationBase?: string; integerType?: string }) {
+export function modelSettings(input: { typeEncoding?: string; relationalTableBase?: string; integerType?: string }) {
   function choice<const T extends string>(flag: string, value: string | undefined, choices: readonly [T, ...T[]]): T {
     return value === undefined ? choices[0] : choices.find((v) => v === value) ??
       fail(400, "invalid", `--${flag} must be one of ${choices.join(", ")}`);
   }
   return {
     typeEncoding: choice("type-encoding", input.typeEncoding, ["mapping", "extension", "both"]),
-    relationBase: choice("relation-base", input.relationBase, ["local", "sof"]),
+    relationalTableBase: choice("relational-table-base", input.relationalTableBase, ["local", "sof"]),
     integerType: choice("integer-type", input.integerType, ["integer64", "integer", "auto"]),
   };
 }
 
-export interface RelationBinding {
+export interface RelationalTableBinding {
   model: Artifact;
   table: string;
   columns: Map<string, string>;
@@ -45,15 +45,15 @@ function storageType(sql: string): string {
 }
 
 /** Only operator configuration supplies the target. A model contributes a checked projection, never SQL. */
-export class ConfiguredRelations {
-  private readonly targets = new Map<string, SqlRelation>();
+export class ConfiguredRelationalTables {
+  private readonly targets = new Map<string, SqlRelationalTable>();
 
   constructor(config: Record<string, string>, schema: SqlSchema, generated: Artifact[], private readonly integerType: ModelOptions["integerType"]) {
-    for (const [key, value] of Object.entries(object(config, "relations"))) {
-      if (!/^https?:\/\/[^|?#\s]+\|[^|\s]+$/.test(key) || !URL.canParse(key.split("|")[0]!)) fail(422, "invalid", `Expected an exact canonical|version in relations: ${key}`);
-      if (generated.some((r) => `${r.url}|${r.version ?? ""}` === key)) fail(422, "invalid", `Cannot reconfigure generated Relation: ${key}`);
+    for (const [key, value] of Object.entries(object(config, "relationalTables"))) {
+      if (!/^https?:\/\/[^|?#\s]+\|[^|\s]+$/.test(key) || !URL.canParse(key.split("|")[0]!)) fail(422, "invalid", `Expected an exact canonical|version in relational tables: ${key}`);
+      if (generated.some((r) => `${r.url}|${r.version ?? ""}` === key)) fail(422, "invalid", `Cannot reconfigure generated RelationalTable: ${key}`);
       const name = text(value, `table for ${key}`);
-      const matches = schema.relations.filter((r) => r.kind === "table" && sqliteNameKey(r.name) === sqliteNameKey(name));
+      const matches = schema.relationalTables.filter((r) => r.kind === "table" && sqliteNameKey(r.name) === sqliteNameKey(name));
       if (matches.length !== 1) fail(422, "invalid", `Expected one existing main table for ${key}: ${name}`);
       this.targets.set(key, matches[0]!);
     }
@@ -61,10 +61,10 @@ export class ConfiguredRelations {
 
   has(model: Artifact): boolean { return this.targets.has(`${model.url}|${model.version ?? ""}`); }
 
-  bind(model: Artifact): RelationBinding {
-    const table = this.targets.get(`${model.url}|${model.version ?? ""}`) ?? fail(422, "not-found", "No configured physical relation");
+  bind(model: Artifact): RelationalTableBinding {
+    const table = this.targets.get(`${model.url}|${model.version ?? ""}`) ?? fail(422, "not-found", "No configured physical relational table");
     const columns = new Map<string, string>(), used = new Set<string>();
-    for (const c of relationColumns(model)) {
+    for (const c of relationalTableColumns(model)) {
       const key = sqliteNameKey(c.physicalName);
       const physical = table.columns.find((col) => sqliteNameKey(col.name) === key);
       const at = `${model.name}.${c.name} → ${table.name}.${c.physicalName}`;
@@ -93,7 +93,7 @@ export function stableName(name: string, prefix: string): string {
 }
 
 function modelId(name: string): string {
-  if (/^[A-Za-z0-9.-]{1,64}$/.test(name) && name !== "experimental-relation-base") return name;
+  if (/^[A-Za-z0-9.-]{1,64}$/.test(name) && name !== "experimental-relational-table-base") return name;
   return `table-${name.replace(/[^A-Za-z0-9.-]/g, "-").slice(0, 35)}-${createHash("sha256").update(name).digest("hex").slice(0, 16)}`;
 }
 
@@ -111,7 +111,7 @@ export function sqliteType(declared: string): { affinity: string; fhir: string; 
   return type === "" ? { ...result, warning: "No declared type; string is an authoring hint, not an observed storage class." } : result;
 }
 
-function tableColumn(table: SqlRelation, column: SqlColumn, integerType: ModelOptions["integerType"]): ColumnFacts {
+function tableColumn(table: SqlRelationalTable, column: SqlColumn, integerType: ModelOptions["integerType"]): ColumnFacts {
   const mapped = sqliteType(column.declaredType);
   // Widths in type names are never bounds. Recognize only a complete, literal
   // BETWEEN predicate, not a subexpression (which could be negated or optional).
@@ -135,7 +135,7 @@ function tableColumn(table: SqlRelation, column: SqlColumn, integerType: ModelOp
   };
 }
 
-function checkConstraint(sql: string, index: number, table: SqlRelation): FhirObject {
+function checkConstraint(sql: string, index: number, table: SqlRelationalTable): FhirObject {
   const match = /^([A-Za-z_]\w*)\s+IS\s+(NOT\s+)?NULL$/i.exec(sql);
   const column = match && table.columns.find((c) => sqliteNameKey(c.name) === sqliteNameKey(match[1]!));
   return {
@@ -145,26 +145,26 @@ function checkConstraint(sql: string, index: number, table: SqlRelation): FhirOb
   };
 }
 
-export function relationBase(): Artifact {
+export function relationalTableBase(): Artifact {
   return {
-    resourceType: "StructureDefinition", id: "experimental-relation-base", url: RELATION,
-    name: "Relation", title: "Experimental SQL relation", status: "draft", experimental: true,
-    fhirVersion: "5.0.0", kind: "logical", abstract: true, type: RELATION,
+    resourceType: "StructureDefinition", id: "experimental-relational-table-base", url: RELATIONAL_TABLE,
+    name: "RelationalTable", title: "Experimental SQL relational table", status: "draft", experimental: true,
+    fhirVersion: "5.0.0", kind: "logical", abstract: true, type: RELATIONAL_TABLE,
     baseDefinition: "http://hl7.org/fhir/StructureDefinition/Base", derivation: "specialization",
-    description: "Local experimental base for flat SQL relations; not an adopted SQL-on-FHIR artifact.",
+    description: "Local experimental base for flat SQL relational tables; not an adopted SQL-on-FHIR artifact.",
     extension: [{ url: "http://hl7.org/fhir/StructureDefinition/structuredefinition-type-characteristics", valueCode: "can-be-target" }],
-    differential: { element: [{ id: "Relation", path: "Relation", min: 0, max: "*", constraint: [
+    differential: { element: [{ id: "RelationalTable", path: "RelationalTable", min: 0, max: "*", constraint: [
       { key: "rel-1", severity: "error", human: "Columns are direct children of the root.",
         expression: "%resource.differential.element.tail().all(path.split('.').count() = 2)" },
       { key: "rel-2", severity: "error", human: "Column names are SQL-safe identifiers.",
         expression: "%resource.differential.element.tail().all(path.split('.').last().matches('^[A-Za-z_][A-Za-z0-9_]*$'))" },
       { key: "rel-3", severity: "error", human: "Known columns have one FHIR primitive; only documented unknown result columns may omit type.",
-        expression: `%resource.differential.element.tail().all((type.count() = 1 and type.code in (${[...primitives].map((p) => `'${p}'`).join(" | ")})) or (type.empty() and comment.exists() and %resource.extension('${EXT}/relation-kind').value = 'result'))` },
+        expression: `%resource.differential.element.tail().all((type.count() = 1 and type.code in (${[...primitives].map((p) => `'${p}'`).join(" | ")})) or (type.empty() and comment.exists() and %resource.extension('${EXT}/relational-table-kind').value = 'result'))` },
     ] }] },
   };
 }
 
-function mergeAnnotations(bindings: RelationBinding[], overlays: FhirObject[]) {
+function mergeAnnotations(bindings: RelationalTableBinding[], overlays: FhirObject[]) {
   const written = new Map<FhirObject, Map<string, Json>>();
   const touched = new Set<Artifact>();
   const strengths = ["example", "preferred", "extensible", "required"];
@@ -180,7 +180,7 @@ function mergeAnnotations(bindings: RelationBinding[], overlays: FhirObject[]) {
     const model = matches[0]!.model;
     touched.add(model);
     const elements = array(object(model.differential).element, "elements").map((e) => object(e));
-    const facts = new Map(relationColumns(model).map((c) => [`${model.name}.${c.name}`, c]));
+    const facts = new Map(relationalTableColumns(model).map((c) => [`${model.name}.${c.name}`, c]));
     const merge = (target: FhirObject, patch: FhirObject, level: "model" | "root" | "leaf") => {
       const seen = written.get(target) ?? new Map<string, Json>();
       written.set(target, seen);
@@ -337,15 +337,15 @@ function mergeAnnotations(bindings: RelationBinding[], overlays: FhirObject[]) {
 }
 
 export function createLogicalModels(schema: SqlSchema, options: ModelOptions = {}): {
-  bundle: FhirObject; bindings: RelationBinding[]; resources: Artifact[];
+  bundle: FhirObject; bindings: RelationalTableBinding[]; resources: Artifact[];
 } {
   const settings = modelSettings(options);
   const base = (options.baseUrl ?? "https://example.org/sql").replace(/\/+$/, "");
   if (!/^https?:\/\/[^?#|\s]+$/.test(base)) fail(400, "invalid", "baseUrl must be an absolute HTTP(S) canonical base without query, fragment or version");
   if (options.version !== undefined && (!options.version.trim() || options.version.includes("|"))) fail(400, "invalid", "version must be non-empty and cannot contain '|'");
-  const names = new Map(schema.relations.map((r) => [r.name, stableName(r.name, "T_")]));
-  const urls = new Map(schema.relations.map((r) => [r.name, `${base}/StructureDefinition/${modelId(r.name)}`]));
-  const bindings: RelationBinding[] = schema.relations.map((table) => {
+  const names = new Map(schema.relationalTables.map((r) => [r.name, stableName(r.name, "T_")]));
+  const urls = new Map(schema.relationalTables.map((r) => [r.name, `${base}/StructureDefinition/${modelId(r.name)}`]));
+  const bindings: RelationalTableBinding[] = schema.relationalTables.map((table) => {
     const name = names.get(table.name)!;
     const url = urls.get(table.name)!;
     const facts = table.columns.map((c) => tableColumn(table, c, settings.integerType));
@@ -386,13 +386,13 @@ export function createLogicalModels(schema: SqlSchema, options: ModelOptions = {
       ...(options.version ? { version: options.version } : {}),
       status: "draft", experimental: true, fhirVersion: "5.0.0",
       kind: "logical", abstract: false, type: url,
-      baseDefinition: settings.relationBase === "local" ? RELATION : SOF_RELATION, derivation: "specialization",
+      baseDefinition: settings.relationalTableBase === "local" ? RELATIONAL_TABLE : SOF_RELATION, derivation: "specialization",
       description: `Schema-derived ${schema.dialect} ${table.kind}. FHIR types are schema-derived hints. SQLite type names do not enforce declared lengths or numeric bounds. Physical binding is local configuration, not a portable data URL.`,
       ...(settings.typeEncoding !== "extension" ? { mapping: [{ identity: "sql", name: "SQLite declared storage type" }] } : {}),
       extension: [
         sqliteContentTypeExtension(),
         ...(name !== table.name ? [{ url: `${EXT}/sql-name`, valueString: table.name }] : []),
-        { url: `${EXT}/relation-kind`, valueCode: table.kind },
+        { url: `${EXT}/relational-table-kind`, valueCode: table.kind },
         { url: `${EXT}/sql-ddl`, valueString: table.ddl },
         ...(table.strict ? [{ url: `${EXT}/sqlite-strict`, valueBoolean: true }] : []),
         ...(table.withoutRowid ? [{ url: `${EXT}/sqlite-without-rowid`, valueBoolean: true }] : []),
@@ -410,6 +410,6 @@ export function createLogicalModels(schema: SqlSchema, options: ModelOptions = {
     return { model, table: table.name, columns };
   });
   if (options.annotations !== undefined) mergeAnnotations(bindings, options.annotations);
-  const resources = [relationBase(), ...bindings.map((b) => b.model)];
+  const resources = [relationalTableBase(), ...bindings.map((b) => b.model)];
   return { bundle: { resourceType: "Bundle", type: "collection", entry: resources.map((resource) => ({ fullUrl: resource.url!, resource })) }, bindings, resources };
 }

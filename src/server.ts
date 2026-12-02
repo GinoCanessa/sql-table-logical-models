@@ -3,11 +3,11 @@ import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, realpathSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { BINARY_CONTENT_MODEL, EXP, OperationError, RELATION, SOF, fail, object } from "./fhir.js";
+import { BINARY_CONTENT_MODEL, EXP, OperationError, RELATIONAL_TABLE, SOF, fail, object } from "./fhir.js";
 import type { Artifact, FhirObject } from "./fhir.js";
 import { QueryEngine } from "./engine.js";
 import { ExportJobs } from "./exports.js";
-import { ConfiguredRelations, createLogicalModels } from "./models.js";
+import { ConfiguredRelationalTables, createLogicalModels } from "./models.js";
 import type { ModelOptions } from "./models.js";
 import { assignedId, parseDescribe, parseExport, parseRun, queryParameters, runOperation } from "./operations.js";
 import { AFF, featureDefinitions, featureQuery, featureSupport, requireFeatures } from "./features.js";
@@ -20,9 +20,9 @@ export interface ServerOptions extends ModelOptions {
   database: string;
   artifacts: string;
   maxRows?: number;
-  relationValidation?: "warn" | "error";
+  relationalTableValidation?: "warn" | "error";
   verifyOutput?: boolean;
-  relations?: Record<string, string>;
+  relationalTables?: Record<string, string>;
 }
 
 const PLAYGROUND_FILES = new Map([
@@ -40,7 +40,7 @@ function capability(): FhirObject {
     date: "2026-11-17", kind: "instance", fhirVersion: "5.0.0",
     format: ["json"], software: { name: "SQL table logical models", version: "0.1.0" },
     extension: [featureSupport],
-    implementation: { description: "Local exploration server; partial SQL-on-FHIR behavior with experimental external relations" },
+    implementation: { description: "Local exploration server; partial SQL-on-FHIR behavior with experimental external relational tables" },
     rest: [{
       mode: "server",
       documentation: "No authentication. Loopback development only. Outputs: json, ndjson, csv; Binary JSON envelopes on sql-run. maxRows applies to every evaluation. No patient/group filters, terminology, arbitrary FHIRPath, Parquet or FHIR row format.",
@@ -70,7 +70,7 @@ function operationDefinition(isExport: boolean): FhirObject {
     name: isExport ? "ExperimentalSQLExport" : "ExperimentalSQLRun",
     status: "draft", experimental: true, kind: "operation", code, system: true, type: false, instance: false,
     affectsState: isExport, base: `${SOF}/OperationDefinition/${isExport ? "SQLExport" : "SQLRun"}`,
-    description: "Partial local implementation; external logical-model relations and ViewDefinition source extension are experimental. See docs for limits and unsupported features.",
+    description: "Partial local implementation; external logical-model relational tables and ViewDefinition source extension are experimental. See docs for limits and unsupported features.",
     parameter: [
       ...(isExport ? [{
         name: "subject", use: "in", min: 1, max: "*", part: [parameter("name", "string"), ...subject],
@@ -83,7 +83,7 @@ function operationDefinition(isExport: boolean): FhirObject {
         { name: "output", use: "out", min: 0, max: "*", part: [out("name", "string", 1), out("location", "uri", 1, "*"), out("model", "canonical", 1)] },
       ] : [{
         ...out("return", "Binary", 1), documentation: "Native JSON, NDJSON or CSV, or a negotiated FHIR Binary envelope.",
-        extension: [{ url: BINARY_CONTENT_MODEL, valueCanonical: RELATION }],
+        extension: [{ url: BINARY_CONTENT_MODEL, valueCanonical: RELATIONAL_TABLE }],
       }]),
     ],
   };
@@ -125,9 +125,9 @@ function send(res: ServerResponse, status: number, value?: unknown, contentType 
 }
 
 function issueHeaders(res: ServerResponse, issues: FhirObject[]) {
-  if (issues.length) res.setHeader("X-Relation-Issue-Count", issues.length);
+  if (issues.length) res.setHeader("X-Relational-Table-Issue-Count", issues.length);
   const warnings = issues.filter((i) => i.severity === "warning").length;
-  if (warnings) res.setHeader("X-Relation-Warning-Count", warnings);
+  if (warnings) res.setHeader("X-Relational-Table-Warning-Count", warnings);
 }
 
 export function createApp(options: ServerOptions): { server: Server; close: () => void } {
@@ -145,11 +145,11 @@ export function createApp(options: ServerOptions): { server: Server; close: () =
   }
   const schema = readSqliteSchema(options.database);
   const derived = createLogicalModels(schema, options);
-  const configured = options.relations === undefined ? undefined : new ConfiguredRelations(options.relations, schema, derived.resources, options.integerType);
+  const configured = options.relationalTables === undefined ? undefined : new ConfiguredRelationalTables(options.relationalTables, schema, derived.resources, options.integerType);
   const baseUrl = (options.baseUrl ?? "https://example.org/sql").replace(/\/+$/, "");
   const store = new ArtifactStore(options.artifacts);
   let catalog: Catalog;
-  try { catalog = new Catalog(store, derived.resources, options.relationValidation, configured); }
+  try { catalog = new Catalog(store, derived.resources, options.relationalTableValidation, configured); }
   catch (error) { store.close(); throw error; }
   const engine = new QueryEngine(options.database, catalog, derived.bindings, options.maxRows, options);
   const jobs = new ExportJobs(options.artifacts, engine);

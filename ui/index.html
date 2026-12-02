@@ -31,7 +31,7 @@
         <h2>Browse</h2>
         <label for="browser-kind">Catalog</label>
         <select id="browser-kind">
-          <option value="relations">Tables and views</option>
+          <option value="relational-tables">Tables and views</option>
           <option value="StructureDefinition">Logical models</option>
           <option value="Library">Libraries / SQLViews</option>
           <option value="ViewDefinition">ViewDefinitions</option>
@@ -66,7 +66,7 @@
           <article id="artifact-inspector" class="play-panel" hidden>
             <p class="eyebrow" id="artifact-kind"></p><h2 id="artifact-title"></h2><p class="canonical" id="artifact-canonical"></p>
             <p class="help" id="artifact-notice"></p>
-            <div class="toolbar"><button type="button" id="artifact-load-sql">Load into SQL workspace</button><button type="button" id="artifact-use-operation">Use in FHIR operations</button><button type="button" id="artifact-save" class="primary">Save changes</button><button type="button" id="artifact-download">Download JSON</button></div>
+            <div class="toolbar"><button type="button" id="artifact-show-table" hidden>View table</button><button type="button" id="artifact-start-sql" hidden>Start SQL query</button><button type="button" id="artifact-load-sql">Load into SQL workspace</button><button type="button" id="artifact-use-operation">Use in FHIR operations</button><button type="button" id="artifact-save" class="primary">Save changes</button><button type="button" id="artifact-download">Download JSON</button></div>
             <section id="artifact-tree-section" aria-labelledby="artifact-tree-title" hidden><h3 id="artifact-tree-title">Element tree</h3><div id="artifact-tree"></div></section>
             <label for="artifact-json">FHIR artifact JSON</label><textarea id="artifact-json" class="code-editor" data-language="json" rows="26" spellcheck="false"></textarea>
           </article>
@@ -82,7 +82,7 @@
               <div><label for="library-version">Version (optional)</label><input id="library-version" placeholder="1.0.0"></div>
             </div>
             <label for="library-url">Canonical URL (blank uses the configured base)</label><input id="library-url" type="url" placeholder="Loading canonical base...">
-            <details open><summary>Relation and view dependencies</summary>
+            <details open><summary>Relational table and view dependencies</summary>
               <p class="help">SQL uses the labels below as table names. Choose a generated model, a checked operator-configured model version, a SQLView or a ViewDefinition. Curated dependencies expose only their modeled columns, by logical name. Inspect authored annotations in the logical model’s FHIR JSON. Configure bindings and annotations at server startup, not here.</p>
               <div class="dependency-picker"><label class="sr-only" for="dependency-source">Dependency artifact</label><select id="dependency-source"></select><button type="button" id="add-dependency">Add dependency</button></div>
               <div id="dependencies"></div>

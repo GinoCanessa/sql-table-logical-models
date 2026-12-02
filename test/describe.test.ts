@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { EXT, SQLITE_CONTENT_TYPE, array, extension, object, sqlLibrary } from "../src/fhir.js";
 import type { Artifact, FhirObject } from "../src/fhir.js";
-import { readRelation, validateRelation } from "../src/relation.js";
+import { readRelationalTable, validateRelationalTable } from "../src/relational-table.js";
 import { fixture, postBody, sample, serverFixture } from "./helpers.js";
 
 const parts = (...parameter: FhirObject[]) => ({ resourceType: "Parameters", parameter });
@@ -23,7 +23,7 @@ test("describe prepares but never steps or binds; pinned subject and inline cont
   const response = await fetch(path, postBody(request));
   assert.equal(response.status, 200);
   const model = await response.json() as Artifact;
-  assert.deepEqual(validateRelation(model), []);
+  assert.deepEqual(validateRelationalTable(model), []);
   assert.equal(extension(model, `${EXT}/describes`)?.valueCanonical, query.url + "|V1");
   const [unknown, declared] = leaves(model);
   assert.ok(!unknown!.type && !unknown!.mapping && /unknown/i.test(String(unknown!.comment)));
@@ -60,8 +60,8 @@ test("projection and Library nullability differ; returned DDL provisions only th
     const path = `${base}/$sql-describe?subjectReference=${ref}`;
     const response = await fetch(path); assert.equal(response.status, 200);
     const model = await response.json() as Artifact;
-    assert.deepEqual(validateRelation(model), []);
-    const facts = readRelation(model)!.columns;
+    assert.deepEqual(validateRelationalTable(model), []);
+    const facts = readRelationalTable(model)!.columns;
     assert.deepEqual(facts.map((c) => c.name), names);
     assert.deepEqual(facts.map((c) => c.primitive), types);
     assert.ok(facts.every((c) => c.min === Number(required) && c.mustHaveValue === required));
@@ -84,7 +84,7 @@ test("projection and Library nullability differ; returned DDL provisions only th
 test("an undeclared source retains its origin, not the generated table's string hint", (t) => {
   const { engine } = fixture(t, 100, "CREATE TABLE readings(v); INSERT INTO readings VALUES (7), ('text'), (NULL)");
   const table = engine.bindings.find((b) => b.table === "readings")!.model;
-  const hint = readRelation(table)!.columns[0]!;
+  const hint = readRelationalTable(table)!.columns[0]!;
   assert.equal(hint.primitive, "string");
   assert.match(hint.warning!, /authoring hint/);
   assert.deepEqual(hint.sqlTypes, []);
@@ -94,20 +94,20 @@ test("an undeclared source retains its origin, not the generated table's string 
   const query = sqlLibrary("readings", "SELECT v AS reading FROM readings ORDER BY rowid", []);
   for (const subject of [query, view]) {
     const { model, ddl } = engine.describe(subject);
-    assert.deepEqual(validateRelation(model), []);
+    assert.deepEqual(validateRelationalTable(model), []);
     const leaf = leaves(model)[0]!;
     assert.equal(extension(leaf, `${EXT}/origin`)?.valueUri, `${table.url}#readings.v`);
     assert.deepEqual([leaf.short, leaf.min, leaf.max], ["reading", 0, "1"]);
     assert.match(String(leaf.comment), /Unknown result type/);
     assert.equal(leaf.type, undefined);
     assert.equal(leaf.mapping, undefined);
-    assert.deepEqual(readRelation(model)!.columns[0]!.sqlTypes, []);
+    assert.deepEqual(readRelationalTable(model)!.columns[0]!.sqlTypes, []);
     assert.match(ddl, /\(\s*"reading"\s*\)$/);
   }
   view.select = [{ column: [{ ...column, type: "integer64" }] }];
   const declared = engine.describe(view).model;
-  assert.deepEqual(validateRelation(declared), []);
-  assert.equal(readRelation(declared)!.columns[0]!.primitive, "integer64");
+  assert.deepEqual(validateRelationalTable(declared), []);
+  assert.equal(readRelationalTable(declared)!.columns[0]!.primitive, "integer64");
   assert.equal(leaves(declared)[0]!.comment, undefined);
 });
 
@@ -119,15 +119,15 @@ test("tags, collection and documentation survive a direct projection; contradict
   v.select = [{ column: [column] }];
   const describe = (subject: Artifact) => fetch(`${base}/$sql-describe`, postBody(parts(inline(subject))));
   const model = await (await describe(v)).json() as Artifact;
-  assert.deepEqual(validateRelation(model), []);
-  const facts = readRelation(model)!.columns[0]!;
+  assert.deepEqual(validateRelationalTable(model), []);
+  const facts = readRelationalTable(model)!.columns[0]!;
   assert.deepEqual([facts.max, facts.min, leaves(model)[0]!.definition], ["*", 1, "Labels"]);
   assert.deepEqual(facts.sqlTypes, [{ declaredType: "TEXT", dialect: SQLITE_CONTENT_TYPE }, { declaredType: "CHARACTER VARYING", dialect: "application/sql;dialect=ansi-sql" }]);
   const run = (subject: Artifact) => fetch(base + "/$sql-run", postBody(parts(inline(subject), { name: "_format", valueCode: "json" })));
   assert.deepEqual(await (await run(v)).json(), [{ label: ["Example One"] }, { label: ["Example Two"] }]);
   for (const type of ["Reference", "integer"]) { column.type = type; assert.equal((await describe(v)).status, 422); }
   const query = sqlLibrary("left", "SELECT v.id AS visit_id FROM patient p LEFT JOIN visit v ON 0", []);
-  assert.equal(readRelation(await (await describe(query)).json() as Artifact)!.columns[0]!.min, 0);
+  assert.equal(readRelationalTable(await (await describe(query)).json() as Artifact)!.columns[0]!.min, 0);
   assert.deepEqual(await (await run(query)).json(), [{ visit_id: null }, { visit_id: null }]);
   for (const parameter of [[{ name: "visit_id", use: "out", type: "boolean" }], [{ name: "not_there", use: "out", type: "string" }],
     Array(2).fill({ name: "visit_id", use: "out", type: "integer64" })]) {

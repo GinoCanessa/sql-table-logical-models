@@ -38,7 +38,7 @@ function parseJson(source: string, label: string): unknown {
 }
 
 export function dependencyLabel(name: string, existing: Dependency[]): string {
-  const cleaned = name.replace(/[^A-Za-z0-9_]/g, "_") || "relation";
+  const cleaned = name.replace(/[^A-Za-z0-9_]/g, "_") || "relational_table";
   const base = /^[A-Za-z_]/.test(cleaned) ? cleaned : `_${cleaned}`;
   let label = base;
   for (let i = 2; existing.some((d) => d.label.toLowerCase() === label.toLowerCase()); i++) label = `${base}_${i}`;

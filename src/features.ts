@@ -8,7 +8,7 @@ export const AFF = "http://hl7.org/fhir/uv/application-feature";
 const namespace = `${EXP}/FeatureDefinition/`;
 const definitions = [
   ["operation-profile", "canonical", "subject", "Retrievable system sql-run profile for the subject."],
-  ["result-model", "canonical", "subject", "Retrievable result Relation for the subject."],
+  ["result-model", "canonical", "subject", "Retrievable result RelationalTable for the subject."],
   ["binary-content-model", "boolean", "operation", "The Binary return identifies its content model."],
   ["output-format", "code", "operation", "A supported flat row format; values repeat."],
   ["sql-dialect", "code", "server", "The SQL dialect supported by the runner."],

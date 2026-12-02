@@ -1,11 +1,11 @@
-import { BINARY_CONTENT_MODEL, EXT, OperationError, RELATION, SOF, SOF_RELATION, SQL_CONTENT_TYPE_SYSTEM, array, extension, object, text } from "./fhir.js";
+import { BINARY_CONTENT_MODEL, EXT, OperationError, RELATIONAL_TABLE, SOF, SOF_RELATION, SQL_CONTENT_TYPE_SYSTEM, array, extension, object, text } from "./fhir.js";
 import type { Artifact, FhirObject } from "./fhir.js";
 
 export type TypeEncoding = "mapping" | "extension" | "both";
 export const primitives = new Set("base64Binary boolean canonical code date dateTime decimal id instant integer integer64 markdown oid positiveInt string time unsignedInt uri url uuid xhtml".split(" "));
 const stringLike = new Set("canonical code id markdown oid string uri url uuid xhtml".split(" "));
 export const unknownResult = "Unknown result type: SQLite reports no declared type and the subject declares none.";
-export const hasRelationBase = (model: Artifact) => [RELATION, SOF_RELATION].includes(String(model.baseDefinition).split("|")[0]!);
+export const hasRelationalTableBase = (model: Artifact) => [RELATIONAL_TABLE, SOF_RELATION].includes(String(model.baseDefinition).split("|")[0]!);
 export interface ColumnFacts {
   name: string;
   physicalName: string;
@@ -70,30 +70,30 @@ export function primitiveValue(type: string, value: unknown): boolean {
   }
 }
 
-/** Validate a known Relation. Ancestry resolution belongs to the catalog, not the validator. */
-export function validateRelation(model: Artifact): FhirObject[] {
+/** Validate a known RelationalTable. Ancestry resolution belongs to the catalog, not the validator. */
+export function validateRelationalTable(model: Artifact): FhirObject[] {
   const issues: FhirObject[] = [];
   const report = (path: string, diagnostics: string, severity = "error") => {
     issues.push({ severity, code: severity === "information" ? "informational" : "invalid", diagnostics,
       expression: [`StructureDefinition.${path}`] });
   };
-  const base = [RELATION, SOF_RELATION].includes(String(model.url));
+  const base = [RELATIONAL_TABLE, SOF_RELATION].includes(String(model.url));
   for (const [field, expected] of Object.entries({ kind: "logical", derivation: "specialization", abstract: base, type: model.url })) {
     if (expected === undefined || model[field] !== expected) report(field, `${field} must equal ${String(expected)}`);
   }
-  if (!canonicalUri(model.baseDefinition)) report("baseDefinition", "A Relation requires a canonical base definition");
-  if (!canonicalUri(model.url)) report("url", "A Relation requires a canonical URL");
-  if (model.fhirVersion !== undefined && model.fhirVersion !== "5.0.0") report("fhirVersion", "Relation vocabulary uses FHIR 5.0.0");
+  if (!canonicalUri(model.baseDefinition)) report("baseDefinition", "A RelationalTable requires a canonical base definition");
+  if (!canonicalUri(model.url)) report("url", "A RelationalTable requires a canonical URL");
+  if (model.fhirVersion !== undefined && model.fhirVersion !== "5.0.0") report("fhirVersion", "RelationalTable vocabulary uses FHIR 5.0.0");
   for (const key of ["context", "contextInvariant", "modifierExtension"]) if (key in model) report(key, `${key} is not permitted`);
   if ("snapshot" in model) report("snapshot", "Snapshot ignored; differential is authoritative", "warning");
   const ext = entries(model.extension);
   if (ext.some((e) => vocabulary("relation-source", e.url))) {
     report("extension", "relation-source retained; no data is fetched or bound.", "information");
   }
-  const result = ext.some((e) => vocabulary("relation-kind", e.url) && e.valueCode === "result");
+  const result = ext.some((e) => vocabulary("relational-table-kind", e.url) && e.valueCode === "result");
   const differential = record(model.differential) ? model.differential : {};
   const elements = Array.isArray(differential.element) ? differential.element : [];
-  if (!elements.length || (!base && elements.length === 1)) report("differential.element", "A Relation needs a root and concrete Relations need columns");
+  if (!elements.length || (!base && elements.length === 1)) report("differential.element", "A RelationalTable needs a root and concrete RelationalTables need columns");
   const root = record(elements[0]) ? elements[0].path : undefined;
   const seen = new Set<string>(), keys = new Set<string>();
   const conditions: [string, unknown][] = [];
@@ -111,7 +111,7 @@ export function validateRelation(model: Artifact): FhirObject[] {
     if (e.id !== undefined && path !== e.id) error("id", "Element id must equal path");
     const allowed = new Set([...common, ...(i ? "mustHaveValue meaningWhenMissing type example condition orderMeaning binding maxLength base isSummary".split(" ") : [])]);
     for (const k of Object.keys(e)) {
-      if (!allowed.has(k) && !(i && /^(?:fixed|minValue|maxValue)[A-Z]/.test(k))) error(k, `${k} is not permitted on a Relation ${i ? "column" : "root"}`);
+      if (!allowed.has(k) && !(i && /^(?:fixed|minValue|maxValue)[A-Z]/.test(k))) error(k, `${k} is not permitted on a RelationalTable ${i ? "column" : "root"}`);
     }
     for (const k of ["base", "isSummary"]) if (i && k in e) report(`${at}.${k}`, `${k} ignored`, "warning");
     for (const k of ["constraint", "mapping", "extension", "condition", "type"]) {
@@ -185,7 +185,7 @@ export function validateRelation(model: Artifact): FhirObject[] {
 }
 
 export function requireValid(model: Artifact): void {
-  const errors = validateRelation(model).filter((i) => i.severity === "error");
+  const errors = validateRelationalTable(model).filter((i) => i.severity === "error");
   if (errors.length) throw new OperationError(422, "invalid", String(errors[0]!.diagnostics), errors);
 }
 
@@ -193,8 +193,8 @@ function draftExtension(value: FhirObject, name: string) {
   return extension(value, `${EXT}/${name}`) ?? extension(value, `${SOF}/StructureDefinition/${name}`);
 }
 
-/** Interpret columns after Relation ancestry has been established. */
-export function relationColumns(model: Artifact): ColumnFacts[] {
+/** Interpret columns after RelationalTable ancestry has been established. */
+export function relationalTableColumns(model: Artifact): ColumnFacts[] {
   const dialectCoding = draftExtension(model, "sql-content-type")?.valueCoding;
   const dialect = dialectCoding && object(dialectCoding).code;
   const differential = model.differential === undefined ? {} : object(model.differential);
@@ -232,13 +232,13 @@ export function relationColumns(model: Artifact): ColumnFacts[] {
   });
 }
 
-/** Interpret a direct Relation without normalizing or dereferencing the stored resource. */
-export function readRelation(model: Artifact): { columns: ColumnFacts[]; issues: FhirObject[] } | undefined {
-  if (model.resourceType !== "StructureDefinition" || !hasRelationBase(model)) return undefined;
+/** Interpret a direct RelationalTable without normalizing or dereferencing the stored resource. */
+export function readRelationalTable(model: Artifact): { columns: ColumnFacts[]; issues: FhirObject[] } | undefined {
+  if (model.resourceType !== "StructureDefinition" || !hasRelationalTableBase(model)) return undefined;
   const issues: FhirObject[] = [];
   if (draftExtension(model, "relation-source")) issues.push({
     severity: "information", code: "informational", diagnostics: "relation-source retained; no data is fetched or bound.",
     expression: ["StructureDefinition.extension"],
   });
-  return { columns: relationColumns(model), issues };
+  return { columns: relationalTableColumns(model), issues };
 }

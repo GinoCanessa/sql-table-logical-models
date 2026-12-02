@@ -3,9 +3,9 @@ import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
 import { SqliteSchemaReader } from "../src/schema.js";
 import { createLogicalModels, modelSettings, sqliteType } from "../src/models.js";
-import { EXT, RELATION, SOF, SOF_RELATION, SQLITE_CONTENT_TYPE, SQL_CONTENT_TYPE_SYSTEM, array, extension, object, sqliteContentTypeExtension } from "../src/fhir.js";
+import { EXT, RELATIONAL_TABLE, SOF, SOF_RELATION, SQLITE_CONTENT_TYPE, SQL_CONTENT_TYPE_SYSTEM, array, extension, object, sqliteContentTypeExtension } from "../src/fhir.js";
 import type { Artifact, FhirObject } from "../src/fhir.js";
-import { readRelation } from "../src/relation.js";
+import { readRelationalTable } from "../src/relational-table.js";
 import { artifact } from "../src/store.js";
 import { fixture } from "./helpers.js";
 
@@ -33,7 +33,7 @@ test("SQLite schema preserves key order, true nullability, generated columns and
       CREATE TABLE unicode_fk (key INTEGER REFERENCES "\u00e4");
     `);
     const schema = new SqliteSchemaReader(db).readSchema();
-    const table = (name: string) => schema.relations.find((r) => r.name === name)!;
+    const table = (name: string) => schema.relationalTables.find((r) => r.name === name)!;
     assert.equal(table("ordinary").columns[0]!.nullable, true);
     assert.equal(table("parent").columns[0]!.nullable, false);
     assert.equal(table("row_alias").columns[0]!.nullable, false);
@@ -106,7 +106,7 @@ test("models are deterministic and preserve physical names without invalid FHIR 
     assert.equal(elements.length, 4);
     assert.equal(elements[1]!.max, "1");
     assert.equal(object(array(elements[1]!.type, "type")[0]).code, "integer64");
-    assert.equal(binding.model.baseDefinition, `${EXT}/Relation`);
+    assert.equal(binding.model.baseDefinition, `${EXT}/RelationalTable`);
     assert.equal(extension(binding.model, `${EXT}/sql-name`)?.valueString, "a-b");
     assert.equal(extension(elements[1]!, `${EXT}/sql-name`)?.valueString, "a.b");
     assert.equal(extension(elements[2]!, `${EXT}/sql-name`), undefined);
@@ -134,8 +134,8 @@ test("column encodings preserve declared types and SQLite nullability", () => {
       ],
     }];
     for (const encoding of [undefined, "mapping", "extension", "both"] as const) {
-      const { model } = createLogicalModels(schema, encoding ? { typeEncoding: encoding, relationBase: "sof" } : {}).bindings[0]!;
-      assert.equal(model.baseDefinition, encoding ? SOF_RELATION : RELATION);
+      const { model } = createLogicalModels(schema, encoding ? { typeEncoding: encoding, relationalTableBase: "sof" } : {}).bindings[0]!;
+      assert.equal(model.baseDefinition, encoding ? SOF_RELATION : RELATIONAL_TABLE);
       assert.equal(extension(model, `${EXT}/sql-name`), undefined);
       assert.deepEqual(extension(model, `${EXT}/sql-content-type`), sqliteContentTypeExtension());
       const [root, cost, unknown, id] = elements(model);
@@ -153,11 +153,11 @@ test("column encodings preserve declared types and SQLite nullability", () => {
       assert.deepEqual(unknown!.type, [{ code: "string" }]);
       assert.equal(unknown!.mapping, undefined);
       assert.match(String(unknown!.comment), /No declared type/);
-      assert.deepEqual(readRelation(model)!.columns[0]!.sqlTypes, [{ dialect: SQLITE_CONTENT_TYPE, declaredType: "DECIMAL(10,2)" }]);
+      assert.deepEqual(readRelationalTable(model)!.columns[0]!.sqlTypes, [{ dialect: SQLITE_CONTENT_TYPE, declaredType: "DECIMAL(10,2)" }]);
       assert.ok(!JSON.stringify(model).includes("(undeclared)"));
     }
   } finally { db.close(); }
-  for (const input of [{ typeEncoding: "legacy" }, { integerType: "smallint" }, { relationBase: "" }]) {
+  for (const input of [{ typeEncoding: "legacy" }, { integerType: "smallint" }, { relationalTableBase: "" }]) {
     assert.throws(() => modelSettings(input), /must be one of/);
   }
 });
@@ -192,7 +192,7 @@ test("length declarations, CHECKs and defaults retain their distinct meanings", 
   } finally { db.close(); }
 });
 
-test("draft Relation read, import and resolution preserve id-less defaults, membership and inert source", (t) => {
+test("draft RelationalTable read, import and resolution preserve id-less defaults, membership and inert source", (t) => {
   const { catalog } = fixture(t);
   const model: Artifact = {
     resourceType: "StructureDefinition", id: "external", name: "external", url: "https://example.org/external",
@@ -209,7 +209,7 @@ test("draft Relation read, import and resolution preserve id-less defaults, memb
   const resolved = catalog.resolve(model.url!, [], issues);
   assert.deepEqual(resolved, model);
   assert.deepEqual(issues.map((i) => i.severity), ["information", "information"]);
-  const facts = readRelation(resolved)!.columns;
+  const facts = readRelationalTable(resolved)!.columns;
   assert.deepEqual(facts.map((c) => [c.name, c.primaryKey, c.primaryKeyPosition, c.min, c.max]), [
     ["a", true, undefined, 0, "1"], ["b", true, undefined, 0, "1"],
   ]);

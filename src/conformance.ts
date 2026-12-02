@@ -3,7 +3,7 @@ import { OperationError } from "./fhir.js";
 import type { Artifact, FhirObject } from "./fhir.js";
 import { jsonResult } from "./engine.js";
 import type { PreparedResult } from "./engine.js";
-import { primitiveValue, readRelation } from "./relation.js";
+import { primitiveValue, readRelationalTable } from "./relational-table.js";
 import type { Format } from "./operations.js";
 
 function rawPrimitive(type: string, value: unknown): boolean {
@@ -18,21 +18,21 @@ function rawPrimitive(type: string, value: unknown): boolean {
 }
 
 function inspectRows(model: Artifact, rows: readonly unknown[], columns: readonly string[] | undefined, raw: boolean): FhirObject[] {
-  const relation = readRelation(model);
-  if (!relation) throw new Error("Expected a result Relation");
+  const relationalTable = readRelationalTable(model);
+  if (!relationalTable) throw new Error("Expected a result RelationalTable");
   const issues: FhirObject[] = [];
   const report = (diagnostics: string, path: string, severity = "error") =>
     issues.push({ severity, code: severity === "information" ? "informational" : "invalid", diagnostics, expression: [path] });
-  const names = relation.columns.map((c) => c.physicalName);
+  const names = relationalTable.columns.map((c) => c.physicalName);
   const members = new Set(names);
   if (columns && !isDeepStrictEqual(columns, names)) report("Missing, extra or reordered descriptor columns", "columns");
-  for (const c of relation.columns) if (!c.primitive) report(`Partial typing: ${c.name} is unknown`, c.name, "information");
+  for (const c of relationalTable.columns) if (!c.primitive) report(`Partial typing: ${c.name} is unknown`, c.name, "information");
   rows.forEach((row, index) => {
     const path = `row[${index}]`;
     if (!row || typeof row !== "object" || Array.isArray(row) || !isDeepStrictEqual(new Set(Object.keys(row)), members)) {
       report("Missing or extra row columns", path); return;
     }
-    for (const c of relation.columns) {
+    for (const c of relationalTable.columns) {
       const cell: unknown = (row as Record<string, unknown>)[c.physicalName], location = `${path}.${c.name}`;
       const required = c.mustHaveValue || c.min === 1;
       if (cell === null) { if (required) report("Required column is NULL", location); continue; }

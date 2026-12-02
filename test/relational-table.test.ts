@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EXT, SOF_RELATION, array, extension, object, sqlLibrary } from "../src/fhir.js";
 import type { Artifact, FhirObject } from "../src/fhir.js";
-import { validateRelation } from "../src/relation.js";
+import { validateRelationalTable } from "../src/relational-table.js";
 import { fixture, postBody, sample, serverFixture } from "./helpers.js";
 
 function draft(): Artifact {
@@ -12,9 +12,9 @@ function draft(): Artifact {
     differential: { element: [{ path: "Patient" }, { path: "Patient.id", type: [{ code: "integer64" }] }] } };
 }
 function leaf(r: Artifact) { return object(array(object(r.differential).element, "element")[1]); }
-test("all generated Relations validate, while forbidden fields and incomplete tables have addressed errors", (t) => {
+test("all generated RelationalTables validate, while forbidden fields and incomplete tables have addressed errors", (t) => {
   const { models } = fixture(t);
-  models.resources.forEach((r) => assert.deepEqual(validateRelation(r), []));
+  models.resources.forEach((r) => assert.deepEqual(validateRelationalTable(r), []));
   const root = object(array(object(models.resources[0]!.differential).element, "element")[0]);
   assert.deepEqual(array(root.constraint, "constraint").map((x) => object(x).key), ["rel-1", "rel-2", "rel-3"]);
   assert.equal(extension(models.resources[0]!, "http://hl7.org/fhir/StructureDefinition/structuredefinition-type-characteristics")?.valueCode, "can-be-target");
@@ -29,20 +29,20 @@ test("all generated Relations validate, while forbidden fields and incomplete ta
   ]) {
     const r = draft();
     Object.assign(leaf(r), change);
-    const issue = validateRelation(r).find((i) => i.severity === "error");
+    const issue = validateRelationalTable(r).find((i) => i.severity === "error");
     assert.match(String(issue?.expression), /element\[1\]/, JSON.stringify(change));
   }
   const r = draft();
   delete leaf(r).type;
   leaf(r).comment = "Unknown type";
-  assert.equal(validateRelation(r)[0]?.severity, "error");
-  r.extension = [{ url: `${EXT}/relation-kind`, valueCode: "result" }];
-  assert.deepEqual(validateRelation(r), []);
+  assert.equal(validateRelationalTable(r)[0]?.severity, "error");
+  r.extension = [{ url: `${EXT}/relational-table-kind`, valueCode: "result" }];
+  assert.deepEqual(validateRelationalTable(r), []);
   r.snapshot = {}; leaf(r).base = {}; leaf(r).isSummary = false;
-  assert.deepEqual(validateRelation(r).map((i) => i.severity), ["warning", "warning", "warning"]);
+  assert.deepEqual(validateRelationalTable(r).map((i) => i.severity), ["warning", "warning", "warning"]);
 });
 
-test("validate a Relation descendant at write and at resolution without changing prior contents", async (t) => {
+test("validate a RelationalTable descendant at write and at resolution without changing prior contents", async (t) => {
   const { base, store } = await serverFixture(t);
   const parent = draft();
   const put = (r: Artifact) => fetch(`${base}/StructureDefinition/${r.id}`, { ...postBody(r), method: "PUT" });
@@ -70,15 +70,15 @@ test("validate a Relation descendant at write and at resolution without changing
   assert.equal((await put(unrelated)).status, 201);
   const context: FhirObject[] = [{ name: "context", resource: invalid }, { name: "subjectResource", resource: query }];
   assert.match(await (await fetch(`${base}/$sql-describe`, postBody({ resourceType: "Parameters", parameter: context }))).text(), /defaultValueInteger64/);
-  const warn = await serverFixture(t, { relationValidation: "warn" });
+  const warn = await serverFixture(t, { relationalTableValidation: "warn" });
   const response = await fetch(warn.base + "/StructureDefinition", postBody({ ...invalid, baseDefinition: SOF_RELATION }, { Prefer: "return=OperationOutcome" }));
   assert.equal(response.status, 201);
-  assert.equal(response.headers.get("X-Relation-Issue-Count"), "1");
+  assert.equal(response.headers.get("X-Relational-Table-Issue-Count"), "1");
   assert.match(await response.text(), /"severity":"warning"/);
 });
 
 test("base resolution guards cycles and ambiguous ancestors; pinned and context ancestors are validated", async (t) => {
-  const { base, store } = await serverFixture(t, { relationValidation: "error" });
+  const { base, store } = await serverFixture(t, { relationalTableValidation: "error" });
   const parent = draft();
   store.put({ ...parent, version: "1" });
   store.put({ ...parent, id: "curated-two", version: "2" });

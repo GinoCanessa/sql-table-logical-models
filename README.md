@@ -2,7 +2,7 @@
 
 An experimental TypeScript implementation for describing SQL database tables and views as FHIR logical models, starting with SQLite. Includes a local SQL-on-FHIR-style server and an interactive playground for composing and evaluating queries.
 
-**External SQL relations are a proposal, not part of SQL on FHIR 3.0.0.** This project is an exploration, not a complete FHIR server or a claim of specification conformance. See [the external relations discussion](https://github.com/HL7/sql-on-fhir/issues/426).
+**External SQL relational tables are a proposal, not part of SQL on FHIR 3.0.0.** This project is an exploration, not a complete FHIR server or a claim of specification conformance. See [the external relational tables discussion](https://github.com/HL7/sql-on-fhir/issues/426).
 
 ## What it does
 
@@ -62,15 +62,15 @@ The source database and generated models are read-only. Saved Libraries and View
 
 ## Model and output migration
 
-`derive` and `serve` accept the same model-generation options. Use the same settings for both (`typeEncoding`, `relationBase`, `integerType` in the TypeScript API).
+`derive` and `serve` accept the same model-generation options. Use the same settings for both (`typeEncoding`, `relationalTableBase`, `integerType` in the TypeScript API).
 
 | Option | Default | Alternatives |
 | --- | --- | --- |
 | `--type-encoding` | `mapping`: exact declared type in a dialect-qualified `sql` mapping | `extension`: complex `sql-type` on the primitive type entry; `both`: both new forms |
-| `--relation-base` | `local`: bundled experimental Relation | `sof`: draft SQL-on-FHIR Relation canonical |
+| `--relational-table-base` | `local`: bundled experimental RelationalTable | `sof`: draft SQL-on-FHIR `Relation` canonical |
 | `--integer-type` | `integer64`: signed 64-bit | `integer`: operator assertion of signed 32-bit values; `auto`: narrow only with a recognized range CHECK, never from a width name |
 
-Migrate readers away from the old column-level `sql-type.valueString`, `sqlite-affinity` and root table-name mapping. See the [before/after `visit.cost` encodings](docs/index.html#type-encodings). `readRelation()` reads either base without rewriting the artifact. Draft column IDs are optional, omitted column cardinalities mean `0..1`, and a boolean primary key records membership, not order. An uploaded `relation-source` is retained but never opened or bound.
+Migrate readers away from the old column-level `sql-type.valueString`, `sqlite-affinity` and root table-name mapping. See the [before/after `visit.cost` encodings](docs/index.html#type-encodings). `readRelationalTable()` reads either base without rewriting the artifact. Draft column IDs are optional, omitted column cardinalities mean `0..1`, and a boolean primary key records membership, not order. An uploaded `relation-source` is retained but never opened or bound.
 
 **JSON/NDJSON change:** Run and export now write every modeled `integer64` as a decimal string, including `"1"`. Modeled `integer` and `decimal` are numbers; `40` remains a number for an integral cost. SQL NULL remains `null`. An untyped expression still uses its SQLite storage value, not a guessed type. CSV retains its raw fields, optional headers, quoting and CRLF. The completed export manifest distinguishes its top-level polling `location` from each file's `output.location`.
 
@@ -93,20 +93,20 @@ For `CREATE TABLE readings(v)`, the generated table model suggests `string` for 
 
 Discovery reports current saved-subject contracts; POST supports canonical `url|version` scopes. Read the returned `StructureDefinition/{id}` or `OperationDefinition/{id}` on the **serving FHIR base**, not the example canonical host, or search there by `?url=`. A change to the effective graph changes the identity. An inline profile contains its model rather than promising a later read. Every completed new export includes an immutable `output.model` canonical per named file, retained with the job even if the subject changes. Older jobs have no inferred model. `Required-Features: param=integer64-json(string)` gates run, describe and export; unmet requirements return 501 before operation work.
 
-After the warning-default transition, `serve --relation-validation error` is the default. Invalid Relation writes and resolution return a path-addressed 422 OperationOutcome; an invalid update does not replace the saved model. Use explicit `warn` for legacy imports, not to bypass configuration checks. Ignored tooling fields warn; `Prefer: return=OperationOutcome` requests write diagnostics. Neither mode creates a physical binding. `serve --verify-output` additionally checks each run and exported file against its evaluation's model; incompatible rows fail, SQLite length overruns warn (`X-Relation-Issue-Count` on successful output). It is off by default.
+After the warning-default transition, `serve --relational-table-validation error` is the default. Invalid RelationalTable writes and resolution return a path-addressed 422 OperationOutcome; an invalid update does not replace the saved model. Use explicit `warn` for legacy imports, not to bypass configuration checks. Ignored tooling fields warn; `Prefer: return=OperationOutcome` requests write diagnostics. Neither mode creates a physical binding. `serve --verify-output` additionally checks each run and exported file against its evaluation's model; incompatible rows fail, SQLite length overruns warn (`X-Relational-Table-Issue-Count` on successful output). It is off by default.
 
 ## Operator-owned configuration
 
-For the synthetic clinic, use the same **local** annotations file for derive and serve. Only serve takes a relations file:
+For the synthetic clinic, use the same **local** annotations file for derive and serve. Only serve takes a relational tables file:
 
 ```powershell
 npm run derive -- --database .\.data\demo.sqlite --annotations .\examples\annotations.json --out .\.data\annotated.json
-npm start -- --database .\.data\demo.sqlite --annotations .\examples\annotations.json --relations .\examples\relations.json
+npm start -- --database .\.data\demo.sqlite --annotations .\examples\annotations.json --relational-tables .\examples\relational-tables.json
 ```
 
 [annotations.json](examples/annotations.json) adds a label, definition, semantic code, NULL explanation, example and example-strength ValueSet to `visit.note`. Its type stays `string` / `TEXT`, `0..1`. Inspect **Tables and views → visit → View logical model**. Select a generated model by its exact URL or physical `sql-name` extension; if both are present they must identify the same table. Match root/column paths exactly. The merge retains schema facts, warnings and SQLite caveats. Unknown paths, conflicting facts, invalid bindings and weakened strengths reject the configuration before output or serving, even in `warn` mode. Use only `example`, `preferred` or `extensible` for new bindings: the runner has no evidence the database enforces membership in an external ValueSet. No terminology lookup occurs. A model-level `mapping` entry (`identity`, optional `uri`, `name`, `comment`; not `sql`) declares an identity that column `mapping` entries can then use, e.g. to record a column's path in an external reference model. A column mapping with an undeclared identity is rejected.
 
-[relations.json](examples/relations.json) maps `https://example.org/clinic/StructureDefinition/person|1` to the local `patient` table. No file path, attachment or SQL expression is a table selector. An entry can precede its model; existing artifacts are checked at startup, later writes and context replacements before use. Every scalar leaf must match one distinct declared physical column (SQLite identifier comparison), primitive and integer-width policy. SQLite type annotations, when supplied, must agree with declared storage including type parameters; familiar synonyms such as `INT`/`INTEGER` are accepted. The checked subset can omit physical columns. Uploading the same model without the operator mapping, or another version, does not bind it. In the API, pass decoded `annotations` to `createLogicalModels` / `createApp`, and decoded `relations` to `createApp` only.
+[relational-tables.json](examples/relational-tables.json) maps `https://example.org/clinic/StructureDefinition/person|1` to the local `patient` table. No file path, attachment or SQL expression is a table selector. An entry can precede its model; existing artifacts are checked at startup, later writes and context replacements before use. Every scalar leaf must match one distinct declared physical column (SQLite identifier comparison), primitive and integer-width policy. SQLite type annotations, when supplied, must agree with declared storage including type parameters; familiar synonyms such as `INT`/`INTEGER` are accepted. The checked subset can omit physical columns. Uploading the same model without the operator mapping, or another version, does not bind it. In the API, pass decoded `annotations` to `createLogicalModels` / `createApp`, and decoded `relational tables` to `createApp` only.
 
 ### openEHR example
 

@@ -26,21 +26,21 @@ test("playground serves its browser assets and discovers model bindings without 
   }
   const response = await fetch(`${base}/playground/api/catalog`);
   const catalog = await response.json() as PlaygroundCatalog;
-  assert.equal(catalog.relations.length, 3);
-  assert.equal(catalog.relations.find((r) => r.name === "visit_totals")!.kind, "view");
-  const patient = catalog.relations.find((r) => r.name === "patient")!;
+  assert.equal(catalog.relationalTables.length, 3);
+  assert.equal(catalog.relationalTables.find((r) => r.name === "visit_totals")!.kind, "view");
+  const patient = catalog.relationalTables.find((r) => r.name === "patient")!;
   assert.equal(patient.canonical, "https://ginoc.io/comparison/StructureDefinition/patient|2");
   assert.equal(patient.columns[0]!.primaryKeyPosition, 1);
   assert.equal(catalog.artifacts.find((a) => a.reference === patient.modelReference)!.generated, true);
   assert.equal(catalog.artifacts.find((a) => a.id === "active-patients")!.dependency, true);
   assert.equal(catalog.artifacts.find((a) => a.id === "patient-visits")!.dependency, false);
-  assert.equal(catalog.artifacts.find((a) => a.id === "experimental-relation-base")!.dependency, false);
+  assert.equal(catalog.artifacts.find((a) => a.id === "experimental-relational-table-base")!.dependency, false);
   assert.ok(!JSON.stringify(catalog).includes(database));
   const generated = object(await (await fetch(`${base}/playground/api/library`, post({ id: "custom-base", kind: "sql-query", sql: "SELECT 1" }))).json());
   assert.equal(generated.url, "https://ginoc.io/comparison/Library/custom-base");
 });
 
-test("table previews page bounded rows and reject unknown relations and invalid limits", async (t) => {
+test("table previews page bounded rows and reject unknown relational tables and invalid limits", async (t) => {
   const { base } = await serverFixture(t, { maxRows: 2 });
   const get = (query: string) => fetch(`${base}/playground/api/rows?${query}`);
   const response = await get("name=visit&limit=1&offset=1");

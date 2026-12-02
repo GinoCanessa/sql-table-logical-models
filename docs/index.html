@@ -54,7 +54,7 @@
         <div>
           <p class="eyebrow">Implementation and design notebook</p>
           <h1 id="document-title">SQL tables.<br><em>Logical identities.</em></h1>
-          <p>Describe each table or view with a flat logical model. Bind its canonical URL to a local relation. Compose it with SQLView and SQLQuery Libraries using ordinary SQL joins.</p>
+          <p>Describe each table or view with a flat logical model. Bind its canonical URL to a local relational table. Compose it with SQLView and SQLQuery Libraries using ordinary SQL joins.</p>
           <a href="#quickstart">Run the synthetic example</a>
         </div>
         <div class="hero-aside">
@@ -66,8 +66,8 @@
 
       <section class="section" aria-labelledby="status-title">
         <div class="notice warning">
-          <strong id="status-title">External relations are still a proposal.</strong>
-          <p>Issue 426 explicitly excludes them from SQL on FHIR 3.0.0. This repository implements a local experiment, not an adopted Relation profile or a complete FHIR server. All new relation metadata uses a project namespace, never an invented HL7 canonical. <a href="#source-issue">[1]</a></p>
+          <strong id="status-title">External relational tables are still a proposal.</strong>
+          <p>Issue 426 explicitly excludes them from SQL on FHIR 3.0.0. This repository implements a local experiment, not an adopted RelationalTable profile or a complete FHIR server. All new relational table metadata uses a project namespace, never an invented HL7 canonical. <a href="#source-issue">[1]</a></p>
         </div>
       </section>
 
@@ -117,7 +117,7 @@ node .\dist\src\cli.js --help</code></pre>
         </div>
         <article class="card prose">
           <h3>Browse tables and artifacts</h3>
-          <p>Choose tables/views, logical models, Libraries or ViewDefinitions in the left catalog, then filter by name or canonical. Table selection shows schema, key/index metadata, DDL and the generated model identity without reading rows. Load rows explicitly for bounded pages of at most 100 rows, further limited by the server execution ceiling. Primary keys define preview order; relations without a declared primary key have unspecified order. A full page enables Next even when the following page may be empty. This is a playground preview, not FHIR search pagination.</p>
+          <p>Choose tables/views, logical models, Libraries or ViewDefinitions in the left catalog, then filter by name or canonical. Table selection shows schema, key/index metadata, DDL and the generated model identity without reading rows. Load rows explicitly for bounded pages of at most 100 rows, further limited by the server execution ceiling. Primary keys define preview order; relational tables without a declared primary key have unspecified order. A full page enables Next even when the following page may be empty. This is a playground preview, not FHIR search pagination.</p>
           <p>Generated models are read-only. Stored artifacts can be inspected, downloaded and edited as JSON. Libraries can be loaded into the SQL workspace or selected as operation subjects. Refresh catalog reflects saved artifacts; schema changes require a server restart.</p>
           <h3>Write SQL and generate FHIR Libraries</h3>
           <p>Start a query from a table or add it as a canonical dependency. The dependency label is the name used in SQL; labels are editable, and joins can combine multiple dependencies. Choose SQLQuery or SQLView, set the artifact ID and optional canonical/title/version, and enter SQL. Advanced controls accept Library parameter declarations and FHIR Parameters input values.</p>
@@ -162,11 +162,11 @@ const { bundle, bindings } = createLogicalModels(schema, {
       <section class="section" id="models" aria-labelledby="models-title">
         <div class="section-heading">
           <p class="eyebrow">Local experimental contract</p>
-          <h2 id="models-title">One flat StructureDefinition per relation</h2>
+          <h2 id="models-title">One flat StructureDefinition per relational table</h2>
           <p>R5-shaped logical models provide machine-readable structure without claiming that arbitrary SQL rows satisfy FHIR primitive value constraints.</p>
         </div>
         <article class="card prose">
-          <p>Each model has <code>kind = logical</code>, <code>derivation = specialization</code>, <code>type = url</code> and draft/experimental status. Derive and serve default to <code>--relation-base local</code>; use <code>sof</code> for the draft SQL-on-FHIR Relation canonical. The differential contains a 0..* root plus ordered scalar leaves. Generation writes explicit IDs and cardinalities; the Relation reader also accepts id-less draft elements, omitted column cardinalities (0..1) and boolean primary-key membership without inventing key order.</p>
+          <p>Each model has <code>kind = logical</code>, <code>derivation = specialization</code>, <code>type = url</code> and draft/experimental status. Derive and serve default to <code>--relational-table-base local</code>; use <code>sof</code> for the draft SQL-on-FHIR <code>Relation</code> canonical. The differential contains a 0..* root plus ordered scalar leaves. Generation writes explicit IDs and cardinalities; the RelationalTable reader also accepts id-less draft elements, omitted column cardinalities (0..1) and boolean primary-key membership without inventing key order.</p>
           <pre tabindex="0" role="region" aria-label="Logical model excerpt"><code>{
   "resourceType": "StructureDefinition",
   "id": "patient",
@@ -176,7 +176,7 @@ const { bundle, bindings } = createLogicalModels(schema, {
   "abstract": false,
   "type": "https://example.org/sql/StructureDefinition/patient",
   "baseDefinition":
-    "https://example.org/sql-table-logical-models/StructureDefinition/Relation",
+    "https://example.org/sql-table-logical-models/StructureDefinition/RelationalTable",
   "derivation": "specialization",
   "differential": {
     "element": [
@@ -189,7 +189,7 @@ const { bundle, bindings } = createLogicalModels(schema, {
     ]
   }
 }</code></pre>
-          <p>This excerpt omits status, the primary-key position and DDL. Column order follows SQLite <code>cid</code>; composite key order is recorded separately. A view has <code>relation-kind = view</code>; SQLite may not supply declared types for every view column.</p>
+          <p>This excerpt omits status, the primary-key position and DDL. Column order follows SQLite <code>cid</code>; composite key order is recorded separately. A view has <code>relational-table-kind = view</code>; SQLite may not supply declared types for every view column.</p>
           <h3>Names are logical; SQL names are lossless</h3>
           <p>Already-safe logical names are retained. Other names receive a deterministic sanitised name with a SHA-256 suffix; resource IDs use a separate FHIR-id-safe encoding. This distinguishes names such as <code>a-b</code>, <code>a_b</code> and <code>a.b</code>. Original physical names survive in <code>sql-name</code>; SQL identifiers are always quoted. These identities are name-derived, so renaming a table changes its generated canonical.</p>
           <h3>Nullability is not simply “primary key means required”</h3>
@@ -261,8 +261,8 @@ both: A's mapping and B's primitive type entry on the same leaf
           <h2 id="relationships-title">Keys describe relationships, not nested rows</h2>
         </div>
         <article class="card prose">
-          <p>Primary-key columns retain their ordered key position. Each foreign key is a relation-level composite extension with an ordered source/target column pairing, a target table, an optional target model canonical, and update/delete actions. An omitted REFERENCES column list is resolved against the target's ordered primary key when possible.</p>
-          <p>Foreign-key columns keep their storage-derived primitive type. They do not become <code>Reference</code> objects or nested relation instances. This keeps SQL joins lossless and supports composite and non-primary unique keys without inventing a reference-serialization convention. The gist discusses other FK spellings; issue 426 leaves foreign keys out of its initial standardisation scope. Our metadata is an independent experiment. <a href="#source-gist">[2]</a> <a href="#source-issue">[1]</a></p>
+          <p>Primary-key columns retain their ordered key position. Each foreign key is a relational-table-level composite extension with an ordered source/target column pairing, a target table, an optional target model canonical, and update/delete actions. An omitted REFERENCES column list is resolved against the target's ordered primary key when possible.</p>
+          <p>Foreign-key columns keep their storage-derived primitive type. They do not become <code>Reference</code> objects or nested relational table instances. This keeps SQL joins lossless and supports composite and non-primary unique keys without inventing a reference-serialization convention. The gist discusses other FK spellings; issue 426 leaves foreign keys out of its initial standardisation scope. Our metadata is an independent experiment. <a href="#source-gist">[2]</a> <a href="#source-issue">[1]</a></p>
           <pre tabindex="0" role="region" aria-label="Join example"><code>SELECT p.patient_id, p.patient_name, v.id AS visit_id, v.cost
 FROM patients p
 JOIN visits v ON v.patient_id = p.patient_id
@@ -280,7 +280,7 @@ ORDER BY v.id</code></pre>
         <article class="card prose">
           <p>SQL Libraries use the specification's <code>LibraryTypesCodes#sql-query</code> or <code>#sql-view</code> coding. Generated SQL attachments declare <code>contentType = application/sql;dialect=sqlite</code>, from <code>https://sql-on-fhir.org/ig/CodeSystem/SQLContentTypeCodes</code>. Attachment.contentType remains a primitive code, not a Coding object. SQL text lives in base64 <code>data</code>, the standard <code>sql-text</code> extension, or both. If both are supplied they must match exactly. Remote SQL attachments are rejected. The exported <code>sqlLibrary()</code> helper writes both representations. <a href="#source-spec">[3]</a> <a href="#source-content-types">[9]</a></p>
           <p>Execution and the SQL workspace prefer a matching <code>application/sql;dialect=sqlite</code> attachment over the default <code>application/sql</code> attachment, regardless of attachment order. The default remains readable for compatibility with existing artifacts. If neither is available, a Library containing only other SQL dialects is rejected rather than translated. Generating from the SQL workspace replaces all SQL variants with one SQLite attachment; non-SQL attachments and unrelated metadata are retained.</p>
-          <p>Generated SQL Libraries and concrete table/view logical models also carry the local resource-level <code>sql-content-type</code> extension below; demo ViewDefinitions using SQLite sources include it too. This exposes the dialect even for models with DDL but no SQL attachment. The abstract Relation base is dialect-neutral and is not annotated. Imported/stored resources are not automatically rewritten; re-save a Library through the SQL workspace to update its SQL annotation.</p>
+          <p>Generated SQL Libraries and concrete table/view logical models also carry the local resource-level <code>sql-content-type</code> extension below; demo ViewDefinitions using SQLite sources include it too. This exposes the dialect even for models with DDL but no SQL attachment. The abstract RelationalTable base is dialect-neutral and is not annotated. Imported/stored resources are not automatically rewritten; re-save a Library through the SQL workspace to update its SQL annotation.</p>
           <pre tabindex="0" role="region" aria-label="SQLite dialect annotation"><code>"extension": [{
   "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-content-type",
   "valueCoding": {
@@ -300,11 +300,11 @@ ORDER BY v.id</code></pre>
     "resource": "https://example.org/sql/StructureDefinition/visit"
   }
 ]</code></pre>
-          <p>A dependency may be a configured logical relation, a supported ViewDefinition, or a SQLView Library. A SQLQuery may be an execution subject but not another query's dependency. Labels must be simple SQL identifiers and unique case-insensitively within their Library. Nested scopes avoid collisions between unrelated dependencies using the same label. Cycles and dependency chains deeper than 32 are rejected.</p>
+          <p>A dependency may be a configured logical relational table, a supported ViewDefinition, or a SQLView Library. A SQLQuery may be an execution subject but not another query's dependency. Labels must be simple SQL identifiers and unique case-insensitively within their Library. Nested scopes avoid collisions between unrelated dependencies using the same label. Cycles and dependency chains deeper than 32 are rejected.</p>
           <h3>A deliberately limited relational ViewDefinition</h3>
-          <p>The fixture's <code>patient-projection</code> uses <code>resource = patient</code>, a local <code>source</code> extension containing the relation canonical, and flat <code>select.column</code> entries. Each path is a direct <em>logical</em> column name; the binding maps it back to its physical SQL identifier. A declared primitive must agree with the source. This is a local extension to ViewDefinition source semantics, not general FHIR resource evaluation.</p>
+          <p>The fixture's <code>patient-projection</code> uses <code>resource = patient</code>, a local <code>source</code> extension containing the relational table canonical, and flat <code>select.column</code> entries. Each path is a direct <em>logical</em> column name; the binding maps it back to its physical SQL identifier. A declared primitive must agree with the source. This is a local extension to ViewDefinition source semantics, not general FHIR resource evaluation.</p>
           <h3>Operator recipe: bind a curated clinic subset</h3>
-          <p>Start the clinic with <code>--relations .\examples\relations.json --annotations .\examples\annotations.json</code>. PUT the README’s versioned <code>ClinicPerson</code> StructureDefinition to <code>/StructureDefinition/clinic-person</code>. Only the operator map selects the main table: <code>https://example.org/clinic/StructureDefinition/person|1</code> → <code>patient</code>. The model maps <code>person_id</code> to <code>id</code> and <code>display</code> to <code>name</code>, not the whole physical table. Add it as a Library dependency named <code>people</code>: <code>SELECT * FROM people ORDER BY person_id</code>. A flat ViewDefinition can project either logical path with the same pinned source. Inspect the model or choose the validated dependency in the playground.</p>
+          <p>Start the clinic with <code>--relational-tables .\examples\relational-tables.json --annotations .\examples\annotations.json</code>. PUT the README’s versioned <code>ClinicPerson</code> StructureDefinition to <code>/StructureDefinition/clinic-person</code>. Only the operator map selects the main table: <code>https://example.org/clinic/StructureDefinition/person|1</code> → <code>patient</code>. The model maps <code>person_id</code> to <code>id</code> and <code>display</code> to <code>name</code>, not the whole physical table. Add it as a Library dependency named <code>people</code>: <code>SELECT * FROM people ORDER BY person_id</code>. A flat ViewDefinition can project either logical path with the same pinned source. Inspect the model or choose the validated dependency in the playground.</p>
           <p>Both derive and serve accept the same local annotations array. Select a generated model by URL or physical <code>sql-name</code> (both must agree), then specify an exact element path. The example adds a nonresolving ValueSet and NULL meaning to <code>visit.note</code> without changing its nullable TEXT storage. Inspect the generated model’s differential. Bindings can tighten on the same ValueSet; a new required binding lacks enforcement evidence. Missing tables, missing or incompatible curated columns, contradictory overlays and ambiguous selectors fail closed. Neither file can be supplied as operation input.</p>
           <p>FHIRPath functions, nested paths, <code>where</code>, constants, collections, <code>forEach</code>, nested select and unions are rejected. Use a SQLView for filtering, calculated expressions or joins. The local JS reference implementation has a real FHIR ViewDefinition evaluator; this project does not copy or claim that engine's conformance. <a href="#source-js">[4]</a></p>
           <h3>Resolution and query parameters</h3>
@@ -331,7 +331,7 @@ ORDER BY v.id</code></pre>
                 <tr><td>GET /playground/api/catalog or /rows</td><td>Local workbench helpers: schema/artifact metadata or a bounded table preview (name, offset, limit).</td></tr>
                 <tr><td>POST /playground/api/library</td><td>Generate a SQLQuery/SQLView Library without executing or saving it; not a standard FHIR operation.</td></tr>
                 <tr><td>GET /OperationDefinition/sql-run or sql-export</td><td>Local partial-operation definitions referencing the specification via base.</td></tr>
-                <tr><td>GET or POST /$sql-describe</td><td>Metadata-only result Relation, SQLite DDL or system run profile. Read its local definition at /OperationDefinition/sql-describe.</td></tr>
+                <tr><td>GET or POST /$sql-describe</td><td>Metadata-only result RelationalTable, SQLite DDL or system run profile. Read its local definition at /OperationDefinition/sql-describe.</td></tr>
                 <tr><td>GET or POST /$feature-query</td><td>Discover typed server, operation or subject capabilities. Read each plain JSON definition at /FeatureDefinition/{id}.</td></tr>
                 <tr><td>GET /StructureDefinition, /Library, /ViewDefinition</td><td>Searchset Bundle; optional exact url and version filters.</td></tr>
                 <tr><td>GET /{type}/{id}</td><td>Read an artifact.</td></tr>
@@ -356,12 +356,12 @@ ORDER BY v.id</code></pre>
   -H 'Prefer: respond-async' `
   --data-binary '@examples\export.json'</code></pre>
           <p>The input contains repeating <code>subject</code> parts, each with a naming form, optional <code>name</code> and optional nested query <code>parameters</code>. Format, header and context apply to the whole job. A subject name defaults to its artifact name, or a generated ID; names must be unique and filename-safe, otherwise supply an explicit one. Export output defaults to NDJSON independently of Accept and never accepts <code>_limit</code>.</p>
-          <p>The unified system-level SQLRun and SQLExport definitions describe different outputs. Run declares one Binary return whose <code>binary-content-model</code> points to the local abstract Relation. Export returns an empty 202 with <code>Content-Location</code> and <code>Retry-After</code>. Poll that URL: 202 means pending; 303 Location identifies the final result. Success returns Parameters with exportId, status, top-level <code>location</code> (the polling URI), _format, start/end times, clientTrackingId if supplied, and one output per subject with its name and download <code>location</code>. Neither URI is a Binary. All subjects execute in one read transaction. Jobs and bytes persist until deletion. Interrupted jobs fail after restart; cancellation cannot preempt synchronous SQL.</p>
+          <p>The unified system-level SQLRun and SQLExport definitions describe different outputs. Run declares one Binary return whose <code>binary-content-model</code> points to the local abstract RelationalTable. Export returns an empty 202 with <code>Content-Location</code> and <code>Retry-After</code>. Poll that URL: 202 means pending; 303 Location identifies the final result. Success returns Parameters with exportId, status, top-level <code>location</code> (the polling URI), _format, start/end times, clientTrackingId if supplied, and one output per subject with its name and download <code>location</code>. Neither URI is a Binary. All subjects execute in one read transaction. Jobs and bytes persist until deletion. Interrupted jobs fail after restart; cancellation cannot preempt synchronous SQL.</p>
           <h3>Describe and discover a result contract</h3>
-          <p><code>GET /$sql-describe?subjectReference=Library/patient-visits</code> returns an ordered Relation. POST accepts a subject and repeated inline context, not execution inputs. Only the SQLite dialect is supported. No rows are sampled, required inputs bound, tables created or artifacts saved. Use <code>_format=sql</code> for destination DDL; <code>_format=operation</code> returns the system-level <code>$sql-run</code> definition specialized to this result. Its one Binary return carries one concrete model for every flat format, not a new invocation endpoint. Playground <strong>Describe result</strong> and <strong>Operation profile</strong> use the same request.</p>
+          <p><code>GET /$sql-describe?subjectReference=Library/patient-visits</code> returns an ordered RelationalTable. POST accepts a subject and repeated inline context, not execution inputs. Only the SQLite dialect is supported. No rows are sampled, required inputs bound, tables created or artifacts saved. Use <code>_format=sql</code> for destination DDL; <code>_format=operation</code> returns the system-level <code>$sql-run</code> definition specialized to this result. Its one Binary return carries one concrete model for every flat format, not a new invocation endpoint. Playground <strong>Describe result</strong> and <strong>Operation profile</strong> use the same request.</p>
           <p>Library output declarations (<code>use=out</code>) match aliases, never placeholders. Unasserted Library outputs are nullable even for required source IDs. Unknown expressions retain storage values and an untyped element with a diagnostic, not a fully typed contract. Direct ViewDefinition projections retain required values, length, and dialect tags. Collections wrap non-NULL values in singleton JSON arrays. Booleans serialize as JSON booleans but raw SQLite 1/0 in CSV; CSV preserves quoting, ordered headers and NULL-as-empty.</p>
           <p>GET <code>/$feature-query?param=result-model@Library/patient-visits</code> or query <code>operation-profile</code>. POST Parameters supports a feature definition canonical and versioned subject scope. <code>GET /FeatureDefinition/{id}</code> describes the seven local features: result-model, operation-profile, output-format, binary-content-model, sql-dialect, integer64-json and describe. Retrieve discovered contracts at this server by type/id or <code>?url=</code>, not by contacting a canonical host. Saved graphs reconstruct deterministically; inline profiles contain request-local models. See the repository examples <code>describe.json</code> and <code>feature-query.json</code>.</p>
-          <p><code>--relation-validation error</code> is now the default: invalid descendants are rejected on write and resolution without changing stored resources. Explicit <code>warn</code> retains migration diagnostics, never weakens binding or overlay checks. Optional <code>--verify-output</code> checks actual run and export bytes, including order, cardinality and exact primitive representations. A length overrun warns; an invalid required cell fails. Diagnostic counts on successful downloads/runs use <code>X-Relation-Issue-Count</code>.</p>
+          <p><code>--relational-table-validation error</code> is now the default: invalid descendants are rejected on write and resolution without changing stored resources. Explicit <code>warn</code> retains migration diagnostics, never weakens binding or overlay checks. Optional <code>--verify-output</code> checks actual run and export bytes, including order, cardinality and exact primitive representations. A length overrun warns; an invalid required cell fails. Diagnostic counts on successful downloads/runs use <code>X-Relational-Table-Issue-Count</code>.</p>
           <p><strong>Error contract:</strong> malformed inputs return 400 (or 415 for content type), missing artifacts 404, ambiguous/conflicting canonicals 409, query/shape/row-budget failures 422 and incompatible Accept 406. An unmet <code>Required-Features: param=integer64-json(string)</code> requirement would return 501 before evaluation or job allocation. Errors carry an OperationOutcome. Unexpected failures are logged and return 500. Request bodies are limited to 1 MiB.</p>
         </article>
       </section>
@@ -372,7 +372,7 @@ ORDER BY v.id</code></pre>
           <h2 id="starter-title">What the supplied database contributes</h2>
         </div>
         <article class="card prose">
-          <p>The supplied <code>temp/fhir-comparison.sqlite</code> contains 36 application tables, 839 columns, no native views and no declared foreign keys. These counts come from SQLite catalog/PRAGMA metadata on 17 November 2026. Generation yields 36 relation models plus the local abstract Relation base. No row contents are embedded in this documentation.</p>
+          <p>The supplied <code>temp/fhir-comparison.sqlite</code> contains 36 application tables, 839 columns, no native views and no declared foreign keys. These counts come from SQLite catalog/PRAGMA metadata on 17 November 2026. Generation yields 36 relational table models plus the local abstract RelationalTable base. No row contents are embedded in this documentation.</p>
           <p><code>FhirPackages</code> and <code>Structures</code> provide a useful exploration surface. Both have an INTEGER primary-key column named <code>Key</code>; <code>Structures</code> also declares <code>FhirPackageKey</code>. Their names suggest a possible join, but the database declares no foreign key, so the generator correctly emits no relationship for it. Any such join remains an author-supplied assumption requiring domain confirmation.</p>
           <p>The data file stays in gitignored <code>temp/</code>. Real derived models should stay under gitignored <code>.data/</code> until deliberately reviewed. The checked-in clinic fixtures exercise foreign keys, views and joins independently, so the implementation remains reproducible without the starter data.</p>
         </article>
@@ -386,8 +386,8 @@ ORDER BY v.id</code></pre>
         <div class="card-grid">
           <article class="card">
             <span class="badge">Implemented choice</span>
-            <h3>A local Relation base</h3>
-            <p>Recognise a relation by an explicit experimental base. Keep this canonical independent of the still-unsettled HL7 proposal so migration can be deliberate rather than pretending consensus.</p>
+            <h3>A local RelationalTable base</h3>
+            <p>Recognise a relational table by an explicit experimental base. Keep this canonical independent of the still-unsettled HL7 proposal so migration can be deliberate rather than pretending consensus.</p>
           </article>
           <article class="card">
             <span class="badge">Implemented choice</span>
@@ -415,7 +415,7 @@ ORDER BY v.id</code></pre>
               <tbody>
                 <tr><td>sql-content-type / SQL Library, concrete model or demo ViewDefinition</td><td>valueCoding</td><td>SQL dialect/content type: system https://sql-on-fhir.org/ig/CodeSystem/SQLContentTypeCodes, code application/sql;dialect=sqlite. A local extension, not an upstream SQL-on-FHIR Extension profile.</td></tr>
                 <tr><td>sql-name / model or column</td><td>valueString</td><td>Physical SQL identifier, only when different from the logical name.</td></tr>
-                <tr><td>relation-kind / model</td><td>valueCode</td><td>table or view.</td></tr>
+                <tr><td>relational-table-kind / model</td><td>valueCode</td><td>table or view.</td></tr>
                 <tr><td>sql-ddl / model</td><td>valueString</td><td>Original CREATE text from sqlite_schema.</td></tr>
                 <tr><td>sqlite-strict; sqlite-without-rowid / model</td><td>valueBoolean</td><td>Present only when true.</td></tr>
                 <tr><td>sql-type / primitive type entry</td><td>Nested dialect (valueCoding) and type (valueString)</td><td>Exact dialect-specific declared type; only in extension or both mode.</td></tr>
@@ -426,11 +426,11 @@ ORDER BY v.id</code></pre>
                 <tr><td>generated / column</td><td>valueCode</td><td>virtual or stored; hidden virtual-table columns are omitted.</td></tr>
                 <tr><td>foreign-key / model</td><td>Nested extensions</td><td>id (integer), target-table (string), optional target (canonical), repeated column with source/target strings, on-update/on-delete (codes), match (string).</td></tr>
                 <tr><td>sql-index / model</td><td>valueString containing JSON</td><td>name, unique, origin, partial, sql, columns (name/null, descending, collation). Expressions and predicates remain in DDL.</td></tr>
-                <tr><td>source / ViewDefinition</td><td>valueCanonical</td><td>The configured logical relation supplying row projections.</td></tr>
+                <tr><td>source / ViewDefinition</td><td>valueCanonical</td><td>The configured logical relational table supplying row projections.</td></tr>
               </tbody>
             </table>
           </div>
-          <p>The index JSON is a dialect payload, not a portable invariant. An uploaded <code>relation-source</code> is retained verbatim, never fetched or bound. Ordinary writes return the saved resource and Location, with <code>X-Relation-Issue-Count</code> when advisories exist. Send <code>Prefer: return=OperationOutcome</code> for the issue list instead. Only generated models and checked operator-configured model versions have physical bindings. <a href="#source-gist">[2]</a></p>
+          <p>The index JSON is a dialect payload, not a portable invariant. An uploaded <code>relation-source</code> is retained verbatim, never fetched or bound. Ordinary writes return the saved resource and Location, with <code>X-Relational-Table-Issue-Count</code> when advisories exist. Send <code>Prefer: return=OperationOutcome</code> for the issue list instead. Only generated models and checked operator-configured model versions have physical bindings. <a href="#source-gist">[2]</a></p>
         </article>
       </section>
 
@@ -442,12 +442,12 @@ ORDER BY v.id</code></pre>
         </div>
         <article class="card prose">
           <h3 id="divergences-gist">Divergences from the gist</h3>
-          <p>Compared with <a href="https://gist.github.com/niquola/84d776f18e7aaf4b6780a1508ee63884">Niquola's discussion draft, External tables in SQL on FHIR</a>. <a href="#source-gist">[2]</a> We already match the gist on several points: a flat, single-level <code>Relation</code> with <code>can-be-target</code> and the flat-column constraints; an omitted cardinality meaning <code>0..1</code>; a differential-only definition; <code>relatedArtifact.label</code> as the SQL name; versioned canonicals; configuration overriding the artifact; and leaving catalogs, partitioning, materialisation and writes out of scope.</p>
+          <p>Compared with <a href="https://gist.github.com/niquola/84d776f18e7aaf4b6780a1508ee63884">Niquola's discussion draft, External tables in SQL on FHIR</a>. <a href="#source-gist">[2]</a> We already match the gist on several points: a flat, single-level base (the gist's <code>Relation</code>, named <code>RelationalTable</code> here) with <code>can-be-target</code> and the flat-column constraints; an omitted cardinality meaning <code>0..1</code>; a differential-only definition; <code>relatedArtifact.label</code> as the SQL name; versioned canonicals; configuration overriding the artifact; and leaving catalogs, partitioning, materialisation and writes out of scope.</p>
           <div class="table-scroll" role="region" aria-label="Divergences from the gist" tabindex="0">
             <table>
               <thead><tr><th scope="col">Topic</th><th scope="col">Gist</th><th scope="col">This prototype</th><th scope="col">Reason</th></tr></thead>
               <tbody>
-                <tr><td>Relation canonical</td><td><code>http://hl7.org/fhir/uv/sql-on-fhir/StructureDefinition/Relation</code></td><td>Local canonical by default. <code>--relation-base sof</code> emits the gist's canonical. The reader accepts both.</td><td>Avoids claiming an HL7 canonical before the proposal is adopted.</td></tr>
+                <tr><td>Base name and canonical</td><td><code>http://hl7.org/fhir/uv/sql-on-fhir/StructureDefinition/Relation</code></td><td>Named <code>RelationalTable</code>, with a local canonical by default. <code>--relational-table-base sof</code> emits the gist's canonical. The reader accepts both.</td><td>Avoids claiming an HL7 canonical before the proposal is adopted.</td></tr>
                 <tr><td>Differential root</td><td>Examples list only columns.</td><td>Requires an explicit <code>0..*</code> root as <code>element[0]</code>.</td><td>Stricter than core FHIR, which doesn't require a root in a differential. A known gap: the validator should treat the root as implied.</td></tr>
                 <tr><td><code>type</code>, <code>name</code>, <code>abstract</code></td><td>Examples use a short <code>type</code> (<code>UsStates</code>) and omit <code>name</code> and <code>abstract</code>.</td><td>Requires <code>type</code> to equal <code>url</code>, <code>name</code> to equal the root path, and <code>abstract: false</code>.</td><td>Follows core FHIR rules: <code>name</code> and <code>abstract</code> are required, and a logical model's <code>type</code> should be an absolute URL. The gist's own base already uses <code>type = url</code>.</td></tr>
                 <tr><td>Element <code>id</code></td><td>Columns have no <code>id</code>.</td><td>Generated columns have <code>id = path</code>. Columns without an <code>id</code> are accepted.</td><td>Valid FHIR, and it gives standard tooling a stable element id.</td></tr>
@@ -456,20 +456,20 @@ ORDER BY v.id</code></pre>
                 <tr><td>Primary key</td><td>A boolean <code>primary-key</code> extension</td><td>The boolean form is accepted. Generation writes <code>primary-key-position</code>.</td><td>A boolean can't record the column order of a composite key.</td></tr>
                 <tr><td><code>relation-source</code></td><td>The engine loads the first format it supports.</td><td>Kept verbatim and reported as information. It is never fetched or bound.</td><td>A prototype that reads a SQLite schema has no CSV or Parquet loader, and an uploaded artifact must not be able to redirect the server.</td></tr>
                 <tr><td>SQL content type</td><td><code>application/sql</code></td><td><code>application/sql;dialect=sqlite</code>, plus a local <code>sql-content-type</code> extension</td><td>States the dialect explicitly.</td></tr>
-                <tr><td>Additional metadata</td><td>None</td><td><code>sql-name</code>, <code>relation-kind</code> (views), <code>sql-ddl</code>, indexes, unique keys, defaults, generated columns, CHECK expressions, and the result Relations from <code>$sql-describe</code>.</td><td>Keeps the table faithful to SQL. The gist has no way to express a rename between the physical and logical name, which may be worth raising upstream.</td></tr>
+                <tr><td>Additional metadata</td><td>None</td><td><code>sql-name</code>, <code>relational-table-kind</code> (views), <code>sql-ddl</code>, indexes, unique keys, defaults, generated columns, CHECK expressions, and the result RelationalTables from <code>$sql-describe</code>.</td><td>Keeps the table faithful to SQL. The gist has no way to express a rename between the physical and logical name, which may be worth raising upstream.</td></tr>
               </tbody>
             </table>
           </div>
           <h3 id="divergences-issue">Divergences from the issue</h3>
-          <p>Compared with <a href="https://github.com/HL7/sql-on-fhir/issues/426">HL7/sql-on-fhir issue 426, Support external tables in SQLQuery and SQLView</a>. <a href="#source-issue">[1]</a> We already match the issue on several points: a Relation base specialised through <code>baseDefinition</code>; single-level primitive columns in the differential, where <code>min</code> and <code>max</code> determine nullability; references through <code>relatedArtifact</code>; configuration taking precedence; and an unresolvable table failing with an OperationOutcome (404, <code>Unresolved dependency</code>).</p>
+          <p>Compared with <a href="https://github.com/HL7/sql-on-fhir/issues/426">HL7/sql-on-fhir issue 426, Support external tables in SQLQuery and SQLView</a>. <a href="#source-issue">[1]</a> We already match the issue on several points: a base (the issue's <code>Relation</code>) specialised through <code>baseDefinition</code>; single-level primitive columns in the differential, where <code>min</code> and <code>max</code> determine nullability; references through <code>relatedArtifact</code>; configuration taking precedence; and an unresolvable table failing with an OperationOutcome (404, <code>Unresolved dependency</code>).</p>
           <div class="table-scroll" role="region" aria-label="Divergences from the issue" tabindex="0">
             <table>
               <thead><tr><th scope="col">Topic</th><th scope="col">Issue</th><th scope="col">This prototype</th><th scope="col">Reason</th></tr></thead>
               <tbody>
-                <tr><td>Relation canonical</td><td>A new abstract <code>Relation</code> in the specification</td><td>Local canonical by default. <code>sof</code> is opt-in.</td><td>The proposal isn't adopted, and the issue excludes it from 3.0.0.</td></tr>
+                <tr><td>Base name and canonical</td><td>A new abstract <code>Relation</code> in the specification</td><td>Named <code>RelationalTable</code>, with a local canonical by default. <code>sof</code> is opt-in.</td><td>The proposal isn't adopted, and the issue excludes it from 3.0.0.</td></tr>
                 <tr><td>SQL storage type</td><td>Open question 1. The 10 November discussion leaned towards a <code>sql-type</code> extension.</td><td>Defaults to <code>mapping</code>. A local <code>sql-type</code> extension is available through <code>--type-encoding</code>.</td><td>Upstream hasn't defined the extension yet. See <a href="#type-encoding-status">why the default stays mapping</a>.</td></tr>
                 <tr><td>Resolving a table</td><td>From <code>relation-source</code> or from runner configuration</td><td>Configuration only: generated models and checked operator-configured model versions</td><td>A subset of the issue's rule. No data is downloaded, and no CSV, Parquet or NDJSON content type is supported.</td></tr>
-                <tr><td><code>relatedArtifact.resource</code> targets</td><td>ViewDefinition, SQLView, ValueSet, ConceptMap and Relation descendants</td><td>Relation descendants, supported ViewDefinitions and SQLViews. ValueSet and ConceptMap are not supported.</td><td>There are no terminology dependencies. See <a href="#limits">Limits</a>.</td></tr>
+                <tr><td><code>relatedArtifact.resource</code> targets</td><td>ViewDefinition, SQLView, ValueSet, ConceptMap and Relation descendants</td><td>RelationalTable descendants, supported ViewDefinitions and SQLViews. ValueSet and ConceptMap are not supported.</td><td>There are no terminology dependencies. See <a href="#limits">Limits</a>.</td></tr>
                 <tr><td>Foreign keys, indexes</td><td>Out of scope</td><td>Recorded as descriptive local extensions. They never drive joins or validation.</td><td>Keeps the DDL's facts available for discovery without standardising them.</td></tr>
                 <tr><td>Collection columns</td><td><code>max</code> determines cardinality.</td><td><code>max: "*"</code> needs a SQL array type or a result declaration.</td><td>SQLite has no array columns. This matches the gist's "only where the engine supports arrays".</td></tr>
                 <tr><td>Conformance tests</td><td>To be added to sql-on-fhir.js</td><td>Not applicable. This repository has its own test suite.</td><td>A separate implementation</td></tr>

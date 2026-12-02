@@ -28,7 +28,7 @@ export interface SqlIndex {
   columns: { name: string | null; descending: boolean; collation: string }[];
 }
 
-export interface SqlRelation {
+export interface SqlRelationalTable {
   name: string;
   kind: "table" | "view";
   ddl: string;
@@ -42,7 +42,7 @@ export interface SqlRelation {
 
 export interface SqlSchema {
   dialect: "sqlite";
-  relations: SqlRelation[];
+  relationalTables: SqlRelationalTable[];
 }
 
 export interface SchemaReader {
@@ -91,7 +91,7 @@ export class SqliteSchemaReader implements SchemaReader {
        WHERE s.type IN ('table', 'view') AND s.name NOT LIKE 'sqlite\\_%' ESCAPE '\\'
          AND p.type != 'shadow' ORDER BY s.name COLLATE BINARY`,
     ).all();
-    const relations: SqlRelation[] = tables.map((table) => {
+    const relationalTables: SqlRelationalTable[] = tables.map((table) => {
       const name = String(table.name);
       const columns = this.db.prepare("SELECT * FROM pragma_table_xinfo(?) ORDER BY cid").all(name);
       const indexes: SqlIndex[] = this.db.prepare("SELECT * FROM pragma_index_list(?) ORDER BY seq").all(name).map((index) => ({
@@ -138,14 +138,14 @@ export class SqliteSchemaReader implements SchemaReader {
         foreignKeys: [...foreignKeys.values()], indexes, checks: tableChecks(String(table.sql ?? "")),
       };
     });
-    for (const relation of relations) {
-      for (const key of relation.foreignKeys) {
-        const target = relations.find((r) => sqliteNameKey(r.name) === sqliteNameKey(key.targetTable));
+    for (const relationalTable of relationalTables) {
+      for (const key of relationalTable.foreignKeys) {
+        const target = relationalTables.find((r) => sqliteNameKey(r.name) === sqliteNameKey(key.targetTable));
         const pk = target?.columns.filter((c) => c.primaryKeyPosition > 0).sort((a, b) => a.primaryKeyPosition - b.primaryKeyPosition);
         key.targetColumns = key.targetColumns.map((c, i) => c ?? pk?.[i]?.name ?? null);
       }
     }
-    return { dialect: "sqlite", relations };
+    return { dialect: "sqlite", relationalTables };
   }
 }
 

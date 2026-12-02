@@ -4,8 +4,8 @@ import { extractSqlText, libraryKind, singleStatement } from "./engine.js";
 import type { QueryEngine, QueryResult } from "./engine.js";
 import { artifact } from "./store.js";
 import { quoteIdentifier } from "./schema.js";
-import type { SqlRelation, SqlSchema } from "./schema.js";
-import { primitives } from "./relation.js";
+import type { SqlRelationalTable, SqlSchema } from "./schema.js";
+import { primitives } from "./relational-table.js";
 
 export interface PlaygroundArtifact {
   reference: string;
@@ -18,7 +18,7 @@ export interface PlaygroundArtifact {
   dependency: boolean;
 }
 
-export interface PlaygroundRelation extends SqlRelation {
+export interface PlaygroundRelationalTable extends SqlRelationalTable {
   modelReference: string;
   canonical: string;
 }
@@ -27,7 +27,7 @@ export interface PlaygroundCatalog {
   baseUrl: string;
   maxRows: number;
   pageSize: number;
-  relations: PlaygroundRelation[];
+  relationalTables: PlaygroundRelationalTable[];
   artifacts: PlaygroundArtifact[];
 }
 
@@ -57,10 +57,10 @@ function isDependency(resource: Artifact, engine: QueryEngine): boolean {
 export function playgroundCatalog(schema: SqlSchema, engine: QueryEngine, baseUrl: string): PlaygroundCatalog {
   return {
     baseUrl, maxRows: engine.maxRows, pageSize: Math.min(25, engine.maxRows),
-    relations: schema.relations.map((relation) => {
-      const binding = engine.bindings.find((b) => b.table === relation.name)!;
+    relationalTables: schema.relationalTables.map((relationalTable) => {
+      const binding = engine.bindings.find((b) => b.table === relationalTable.name)!;
       return {
-        ...relation,
+        ...relationalTable,
         modelReference: `StructureDefinition/${binding.model.id}`,
         canonical: `${binding.model.url}${binding.model.version ? `|${binding.model.version}` : ""}`,
       };
@@ -81,7 +81,7 @@ export function previewTable(schema: SqlSchema, engine: QueryEngine, query: URLS
   for (const key of query.keys()) {
     if (!["name", "offset", "limit"].includes(key) || query.getAll(key).length !== 1) fail(400, "invalid", `Invalid table preview parameter: ${key}`);
   }
-  const relation = schema.relations.find((r) => r.name === query.get("name")) ??
+  const relationalTable = schema.relationalTables.find((r) => r.name === query.get("name")) ??
     fail(404, "not-found", "Unknown table or view");
   const integer = (name: string, fallback: number, min: number, max: number) => {
     const raw = query.get(name);
@@ -92,10 +92,10 @@ export function previewTable(schema: SqlSchema, engine: QueryEngine, query: URLS
   };
   const limit = integer("limit", Math.min(25, engine.maxRows), 1, Math.min(100, engine.maxRows));
   const offset = integer("offset", 0, 0, Number.MAX_SAFE_INTEGER);
-  const keys = relation.columns.filter((c) => c.primaryKeyPosition > 0).sort((a, b) => a.primaryKeyPosition - b.primaryKeyPosition);
+  const keys = relationalTable.columns.filter((c) => c.primaryKeyPosition > 0).sort((a, b) => a.primaryKeyPosition - b.primaryKeyPosition);
   const order = keys.length ? ` ORDER BY ${keys.map((c) => quoteIdentifier(c.name)).join(", ")}` : "";
   const result = engine.run(sqlLibrary("table-preview",
-    `SELECT * FROM main.${quoteIdentifier(relation.name)}${order} LIMIT ${limit} OFFSET ${offset}`, []), { limit });
+    `SELECT * FROM main.${quoteIdentifier(relationalTable.name)}${order} LIMIT ${limit} OFFSET ${offset}`, []), { limit });
   return { ...result, offset, limit, mayHaveMore: result.rows.length === limit };
 }
 

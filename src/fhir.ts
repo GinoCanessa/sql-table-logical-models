@@ -56,7 +56,7 @@ export function extension(value: FhirObject, url: string): FhirObject | undefine
 export const SOF = "http://hl7.org/fhir/uv/sql-on-fhir";
 export const EXP = "https://example.org/sql-table-logical-models";
 export const EXT = `${EXP}/StructureDefinition`;
-export const RELATION = `${EXT}/Relation`;
+export const RELATIONAL_TABLE = `${EXT}/RelationalTable`;
 export const SOF_RELATION = `${SOF}/StructureDefinition/Relation`;
 export const BINARY_CONTENT_MODEL = "http://hl7.org/fhir/StructureDefinition/binary-content-model";
 export const SQL_TEXT = `${SOF}/StructureDefinition/sql-text`;

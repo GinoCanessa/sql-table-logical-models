@@ -16,7 +16,7 @@ import { EXT, sqliteContentTypeExtension } from "../../src/fhir.js";
 import type { FhirObject } from "../../src/fhir.js";
 import { createLogicalModels } from "../../src/models.js";
 import { readSqliteSchema } from "../../src/schema.js";
-import type { SqlColumn, SqlRelation, SqlSchema } from "../../src/schema.js";
+import type { SqlColumn, SqlRelationalTable, SqlSchema } from "../../src/schema.js";
 import { tableReleases, validateMapping } from "./mapping.js";
 import type { ColumnMapping, Definitions, Mapping, Release, StorageNotes } from "./mapping.js";
 import { typeFamily } from "./spec.js";
@@ -103,46 +103,46 @@ function columnText(where: string, column: SqlColumn, c: ColumnMapping | undefin
   };
 }
 
-function tableText(relation: SqlRelation, t: Mapping["tables"][string], spec: CdmTable, release: Release, notes: StorageNotes | undefined) {
-  const missing = Object.keys(spec.fields).filter((f) => !relation.columns.some((c) => c.name === f));
+function tableText(relationalTable: SqlRelationalTable, t: Mapping["tables"][string], spec: CdmTable, release: Release, notes: StorageNotes | undefined) {
+  const missing = Object.keys(spec.fields).filter((f) => !relationalTable.columns.some((c) => c.name === f));
   const parts = [
     ...(t.description ? [t.description] : []),
     ...(notes?.table ? [notes.table] : []),
     ...(missing.length ? [`This database omits the CDM field(s) ${missing.map((f) => `\`${f}\``).join(", ")}.`] : []),
-    `OMOP CDM \`${relation.name}\` (${spec.schema} schema): ${spec.description ?? "(no description published)"}`,
+    `OMOP CDM \`${relationalTable.name}\` (${spec.schema} schema): ${spec.description ?? "(no description published)"}`,
     ...(spec.userGuidance ? [`User guidance: ${spec.userGuidance}`] : []),
     ...(spec.etlConventions ? [`ETL conventions: ${spec.etlConventions}`] : []),
   ];
   const definition = parts.join("\n\n");
-  return { definition, description: `${definition}\n\nSource: ${releaseName(release)} (${release.page}#${relation.name}).` };
+  return { definition, description: `${definition}\n\nSource: ${releaseName(release)} (${release.page}#${relationalTable.name}).` };
 }
 
 /** Checks that the mapping and the CDM definitions cover exactly the database's tables and columns. */
 function checkCoverage(schema: SqlSchema, mapping: Mapping, defs: Definitions): void {
   const problems: string[] = [];
   const releases = tableReleases(mapping);
-  for (const relation of schema.relations) {
-    const t = mapping.tables[relation.name];
-    if (!t) { problems.push(`table ${relation.name} is not mapped`); continue; }
-    const spec = defs.tables[releases.get(relation.name)!]?.[relation.name];
-    if (!spec) { problems.push(`table ${relation.name} is not in cdm-definitions.json for CDM ${releases.get(relation.name)}; rerun the extract step`); continue; }
-    for (const column of relation.columns) {
+  for (const relationalTable of schema.relationalTables) {
+    const t = mapping.tables[relationalTable.name];
+    if (!t) { problems.push(`table ${relationalTable.name} is not mapped`); continue; }
+    const spec = defs.tables[releases.get(relationalTable.name)!]?.[relationalTable.name];
+    if (!spec) { problems.push(`table ${relationalTable.name} is not in cdm-definitions.json for CDM ${releases.get(relationalTable.name)}; rerun the extract step`); continue; }
+    for (const column of relationalTable.columns) {
       const c = t.columns?.[column.name], field = spec.fields[column.name];
-      if (!field && !c?.definition) problems.push(`column ${relation.name}.${column.name} is neither a CDM field nor defined in the mapping`);
-      else if (field && !field.userGuidance && !c?.definition) problems.push(`column ${relation.name}.${column.name} has no CDM user guidance; add a definition`);
-      if (c?.meaningWhenMissing && !column.nullable) problems.push(`${relation.name}.${column.name} is NOT NULL but has meaningWhenMissing`);
+      if (!field && !c?.definition) problems.push(`column ${relationalTable.name}.${column.name} is neither a CDM field nor defined in the mapping`);
+      else if (field && !field.userGuidance && !c?.definition) problems.push(`column ${relationalTable.name}.${column.name} has no CDM user guidance; add a definition`);
+      if (c?.meaningWhenMissing && !column.nullable) problems.push(`${relationalTable.name}.${column.name} is NOT NULL but has meaningWhenMissing`);
     }
     for (const name of Object.keys(t.columns ?? {})) {
-      if (!relation.columns.some((x) => x.name === name)) problems.push(`mapped column ${relation.name}.${name} is not in the database`);
+      if (!relationalTable.columns.some((x) => x.name === name)) problems.push(`mapped column ${relationalTable.name}.${name} is not in the database`);
     }
     const names = new Set<string>();
-    for (const column of relation.columns) {
+    for (const column of relationalTable.columns) {
       const name = (t.columns?.[column.name]?.name ?? column.name).toLowerCase();
-      if (names.has(name)) problems.push(`duplicate view column name ${relation.name}.${name}`);
+      if (names.has(name)) problems.push(`duplicate view column name ${relationalTable.name}.${name}`);
       names.add(name);
     }
   }
-  const tables = new Set(schema.relations.map((r) => r.name));
+  const tables = new Set(schema.relationalTables.map((r) => r.name));
   for (const name of Object.keys(mapping.tables)) if (!tables.has(name)) problems.push(`mapped table ${name} is not in the database`);
   if (problems.length) throw new Error(`Mapping does not match the database:\n- ${problems.join("\n- ")}`);
 }
@@ -155,23 +155,23 @@ export function generate(database: string, mappingValue: unknown, defs: Definiti
   const base = createLogicalModels(schema, { baseUrl: mapping.base });
   const annotations: FhirObject[] = [];
   const views: FhirObject[] = [];
-  for (const relation of schema.relations) {
-    const t = mapping.tables[relation.name]!;
-    const releaseKey = releases.get(relation.name)!;
+  for (const relationalTable of schema.relationalTables) {
+    const t = mapping.tables[relationalTable.name]!;
+    const releaseKey = releases.get(relationalTable.name)!;
     const release = defs.releases[releaseKey]!;
-    const spec = defs.tables[releaseKey]![relation.name]!;
+    const spec = defs.tables[releaseKey]![relationalTable.name]!;
     const notes = t.storage ? mapping.storage![t.storage] : undefined;
-    const bound = base.bindings.find((b) => b.table === relation.name)!;
+    const bound = base.bindings.find((b) => b.table === relationalTable.name)!;
     const model = bound.model;
     const logical = new Map([...bound.columns].map(([name, physical]) => [physical, name]));
-    const table = tableText(relation, t, spec, release, notes);
-    const columns = relation.columns.map((column) => ({
-      column, text: columnText(`${relation.name}.${column.name}`, column, t.columns?.[column.name], spec.fields[column.name], release, relation.name, notes),
+    const table = tableText(relationalTable, t, spec, release, notes);
+    const columns = relationalTable.columns.map((column) => ({
+      column, text: columnText(`${relationalTable.name}.${column.name}`, column, t.columns?.[column.name], spec.fields[column.name], release, relationalTable.name, notes),
     }));
     const mapped = columns.some((c) => c.text.map);
     annotations.push({
       resourceType: "StructureDefinition",
-      extension: [{ url: `${EXT}/sql-name`, valueString: relation.name }],
+      extension: [{ url: `${EXT}/sql-name`, valueString: relationalTable.name }],
       title: t.title,
       description: table.description,
       copyright: copyright(defs),
@@ -188,12 +188,12 @@ export function generate(database: string, mappingValue: unknown, defs: Definiti
         })),
       ] },
     });
-    const id = t.view?.id ?? `omop-${relation.name.replace(/_/g, "-")}`;
+    const id = t.view?.id ?? `omop-${relationalTable.name.replace(/_/g, "-")}`;
     views.push({
       resourceType: "ViewDefinition",
       id,
       url: `${mapping.base}/ViewDefinition/${id}`,
-      name: t.view?.name ?? relation.name,
+      name: t.view?.name ?? relationalTable.name,
       title: t.view?.title ?? t.title,
       status: "draft",
       experimental: true,

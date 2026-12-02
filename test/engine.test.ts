@@ -14,7 +14,7 @@ import { formatResult } from "../src/operations.js";
 
 const errorCode = (status: number) => (error: unknown) => error instanceof OperationError && error.status === status;
 
-test("canonical relations, ViewDefinition and nested SQLViews compose with bound parameters", (t) => {
+test("canonical relational tables, ViewDefinition and nested SQLViews compose with bound parameters", (t) => {
   const { engine, catalog } = fixture(t);
   const result = engine.run(catalog.get("Library/patient-visits"), {
     parameters: { resourceType: "Parameters", parameter: [{ name: "minimum_cost", valueDecimal: 25 }] },

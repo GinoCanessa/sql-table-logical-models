@@ -72,7 +72,7 @@ async function uiFixture(t: TestContext, beforeFetch?: (path: string, init?: Req
 
 test("playground browsing loads bounded table pages and keeps generated artifact JSON read-only", async (t) => {
   const ui = await uiFixture(t);
-  assert.match(ui.node("catalog-summary").textContent, /3 relations/);
+  assert.match(ui.node("catalog-summary").textContent, /3 relational tables/);
   ui.choose("table:patient");
   await ui.wait(() => ui.node("table-title").textContent === "patient");
   assert.equal(ui.node("table-rows").textContent, "");
@@ -90,6 +90,20 @@ test("playground browsing loads bounded table pages and keeps generated artifact
   await ui.wait(() => ui.value("artifact-json").includes('"resourceType": "StructureDefinition"'));
   assert.equal(ui.node("artifact-json").hasAttribute("readonly"), true);
   assert.equal(ui.node("artifact-save").hasAttribute("disabled"), true);
+  assert.equal(ui.node("artifact-show-table").hidden, false);
+  ui.click("artifact-show-table");
+  await ui.wait(() => !ui.node("table-inspector").hidden && ui.node("artifact-inspector").hidden);
+  assert.equal(ui.node("table-title").textContent, "patient");
+  ui.click("table-show-model");
+  await ui.wait(() => !ui.node("artifact-inspector").hidden);
+  ui.click("artifact-start-sql");
+  await ui.wait(() => !ui.node("sql-pane").hidden);
+  assert.equal(ui.value("sql-editor"), 'SELECT * FROM "patient";');
+  ui.field("browser-kind", "Library");
+  ui.choose("Library/patient-visits");
+  await ui.wait(() => ui.node("artifact-kind").textContent === "Library/patient-visits");
+  assert.equal(ui.node("artifact-show-table").hidden, true);
+  assert.equal(ui.node("artifact-start-sql").hidden, true);
 });
 
 test("logical models render an IG-style element tree that links to local base definitions", async (t) => {
@@ -108,7 +122,7 @@ test("logical models render an IG-style element tree that links to local base de
   const base = ui.node("artifact-tree").querySelector("tbody tr .tree-type button");
   assert.ok(base instanceof ui.window.HTMLButtonElement);
   base.click();
-  await ui.wait(() => ui.node("artifact-kind").textContent === "StructureDefinition/experimental-relation-base");
+  await ui.wait(() => ui.node("artifact-kind").textContent === "StructureDefinition/experimental-relational-table-base");
   assert.match(ui.node("artifact-tree").textContent, /rel-1: Columns are direct children/);
   ui.field("browser-kind", "Library");
   ui.choose("Library/patient-visits");

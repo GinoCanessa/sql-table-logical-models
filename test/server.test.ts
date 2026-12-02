@@ -4,11 +4,11 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { createApp } from "../src/server.js";
-import { EXP, EXT, RELATION, SOF_RELATION, array, extension, object, sqlLibrary } from "../src/fhir.js";
+import { EXP, EXT, RELATIONAL_TABLE, SOF_RELATION, array, extension, object, sqlLibrary } from "../src/fhir.js";
 import type { Artifact, FhirObject } from "../src/fhir.js";
 import { checkRows } from "../src/conformance.js";
 import { ExportJobs } from "../src/exports.js";
-import { readRelation } from "../src/relation.js";
+import { readRelationalTable } from "../src/relational-table.js";
 import { fixture, operatorExamples, serverFixture } from "./helpers.js";
 
 const headers = { "Content-Type": "application/fhir+json" };
@@ -105,7 +105,7 @@ test("system operation definitions declare all supported inputs and outputs, inc
     const enumerate = (p: FhirObject, prefix: string) => {
       actual.push(`${p.use} ${prefix}${p.name} ${p.type ?? "parts"} ${p.min}..${p.max}`);
       if (p.name === "return") assert.deepEqual(p.extension, [{
-        url: "http://hl7.org/fhir/StructureDefinition/binary-content-model", valueCanonical: RELATION,
+        url: "http://hl7.org/fhir/StructureDefinition/binary-content-model", valueCanonical: RELATIONAL_TABLE,
       }]);
       else assert.equal(p.extension, undefined);
       for (const part of array(p.part, "part")) enumerate(object(part), `${p.name}.`);
@@ -120,7 +120,7 @@ test("system operation definitions declare all supported inputs and outputs, inc
   }
 });
 
-test("uploaded draft Relations retain advisory metadata but cannot bind to a physical source", async (t) => {
+test("uploaded draft RelationalTables retain advisory metadata but cannot bind to a physical source", async (t) => {
   const { base } = await serverFixture(t);
   const model = { resourceType: "StructureDefinition", id: "unbound", url: "https://example.org/external", baseDefinition: SOF_RELATION,
     kind: "logical", derivation: "specialization", abstract: false, type: "https://example.org/external",
@@ -130,7 +130,7 @@ test("uploaded draft Relations retain advisory metadata but cannot bind to a phy
   const write = await fetch(base + path, { ...post(model), method: "PUT" });
   assert.equal(write.status, 201);
   assert.equal(write.headers.get("Location"), path);
-  assert.equal(write.headers.get("X-Relation-Issue-Count"), "1");
+  assert.equal(write.headers.get("X-Relational-Table-Issue-Count"), "1");
   assert.deepEqual(await write.json(), model);
   const preferred = await fetch(base + path, { ...post(model, { Prefer: "return=OperationOutcome" }), method: "PUT" });
   assert.equal(preferred.status, 200);
@@ -145,11 +145,11 @@ test("uploaded draft Relations retain advisory metadata but cannot bind to a phy
     name: "subjectResource", resource: sqlLibrary("attempt", "SELECT * FROM ext", [{ label: "ext", resource: model.url }]),
   }] }));
   assert.equal(run.status, 422);
-  assert.match(await run.text(), /No configured physical relation/);
+  assert.match(await run.text(), /No configured physical relational table/);
 });
 
 test("typed integers and integral decimals agree across run and completed export", async (t) => {
-  const { base } = await serverFixture(t, { typeEncoding: "extension", relationBase: "sof", verifyOutput: true }, `
+  const { base } = await serverFixture(t, { typeEncoding: "extension", relationalTableBase: "sof", verifyOutput: true }, `
     CREATE TABLE wire(id INTEGER, cost DECIMAL(10,2), note TEXT);
     INSERT INTO wire VALUES (7,40,'a,"b"
 c'),(9223372036854775807,NULL,NULL);`);
@@ -183,7 +183,7 @@ test("verified run and completed export emit numeric aliases in described order 
   const describe = await fetch(`${base}/$sql-describe`, post({ resourceType: "Parameters", parameter: [subject] }));
   assert.equal(describe.status, 200);
   const model = await describe.json() as Artifact;
-  assert.deepEqual(readRelation(model)!.columns.map((c) => c.physicalName), ["label", "2025"]);
+  assert.deepEqual(readRelationalTable(model)!.columns.map((c) => c.physicalName), ["label", "2025"]);
   for (const [format, header, bytes] of [
     ["json", true, '[{"label":"A","2025":"B"}]'], ["ndjson", true, '{"label":"A","2025":"B"}\n'],
     ["csv", true, "label,2025\r\nA,B\r\n"], ["csv", false, "A,B\r\n"],
@@ -210,14 +210,14 @@ test("verified JSON run and download distinguish mixed storage from a declared i
     const describe = await fetch(`${base}/$sql-describe`, post({ resourceType: "Parameters", parameter: [subject] }));
     assert.equal(describe.status, 200);
     const model = await describe.json() as Artifact;
-    assert.equal(readRelation(model)!.columns[0]!.primitive, primitive);
+    assert.equal(readRelationalTable(model)!.columns[0]!.primitive, primitive);
     const run = await fetch(`${base}/$sql-run`, post({ resourceType: "Parameters", parameter: [subject, format] }));
     const { file, modelUrl } = await completedExport(base, { resourceType: "Parameters", parameter: [{ name: "subject", part: [subject] }, format] });
     assert.equal(modelUrl, model.url);
     assert.deepEqual(await (await fetch(`${base}/StructureDefinition/${model.id}`)).json(), model);
     for (const response of [run, file]) {
       assert.equal(response.status, 200);
-      assert.equal(response.headers.get("X-Relation-Issue-Count"), primitive ? null : "1");
+      assert.equal(response.headers.get("X-Relational-Table-Issue-Count"), primitive ? null : "1");
       const rows = await response.json() as FhirObject[];
       assert.deepEqual(rows, values.map((reading) => ({ reading })));
       const issues = checkRows(model, rows);
@@ -299,19 +299,19 @@ test("verify-output catches required NULL in run and export; declared SQLite len
     const { file } = await completedExport(base, valid.export);
     for (const response of [successful, file]) {
       assert.equal(response.status, 200);
-      assert.equal(response.headers.get("X-Relation-Issue-Count"), verifyOutput ? "1" : null);
-      assert.equal(response.headers.get("X-Relation-Warning-Count"), verifyOutput ? "1" : null);
+      assert.equal(response.headers.get("X-Relational-Table-Issue-Count"), verifyOutput ? "1" : null);
+      assert.equal(response.headers.get("X-Relational-Table-Warning-Count"), verifyOutput ? "1" : null);
       assert.equal(await response.text(), "label\r\nfour\r\n");
     }
     const fromLibrary = await invoke(sqlLibrary("short", "SELECT n AS label FROM short_name", [])).run();
     assert.equal(fromLibrary.status, 200);
-    assert.equal(fromLibrary.headers.get("X-Relation-Issue-Count"), null);
+    assert.equal(fromLibrary.headers.get("X-Relational-Table-Issue-Count"), null);
   }
 });
 
 test("a pinned clinic client provisions from describe, discovers the same contract and retains each immutable export on restart", async (t) => {
-  const { person, relations, annotations } = operatorExamples();
-  const setup = await serverFixture(t, { verifyOutput: true, relations, annotations });
+  const { person, relationalTables, annotations } = operatorExamples();
+  const setup = await serverFixture(t, { verifyOutput: true, relationalTables, annotations });
   let base = setup.base;
   assert.equal((await fetch(base + "/StructureDefinition/clinic-person", { ...post(person), method: "PUT" })).status, 201);
   const dep = sqlLibrary("shared", "SELECT person_id AS value, note FROM people JOIN notes ON person_id = patient_id ORDER BY notes.id", [
