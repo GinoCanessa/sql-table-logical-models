@@ -7,6 +7,7 @@ An experimental TypeScript implementation for describing SQL database tables and
 ## What it does
 
 - Derives logical-model `StructureDefinition` resources from SQLite schema metadata, retaining column types, nullability, keys, indexes and physical names.
+- Lets a foreign key reference the target table's logical model, declared or added by annotation, so tools can traverse the schema.
 - Stores and manages Libraries, ViewDefinitions and imported logical models in a separate SQLite artifact store.
 - Evaluates parameterized SQLQuery/SQLView Libraries, canonical dependencies, joins and a limited subset of ViewDefinition projections.
 - Exposes `$sql-run` and asynchronous `$sql-export`, with JSON, NDJSON and CSV output.
@@ -106,6 +107,20 @@ npm start -- --database .\.data\demo.sqlite --annotations .\examples\annotations
 
 [annotations.json](examples/annotations.json) adds a label, definition, semantic code, NULL explanation, example and example-strength ValueSet to `visit.note`. Its type stays `string` / `TEXT`, `0..1`. Inspect **Tables and views → visit → View logical model**. Select a generated model by its exact URL or physical `sql-name` extension; if both are present they must identify the same table. Match root/column paths exactly. The merge retains schema facts, warnings and SQLite caveats. Unknown paths, conflicting facts, invalid bindings and weakened strengths reject the configuration before output or serving, even in `warn` mode. Use only `example`, `preferred` or `extensible` for new bindings: the runner has no evidence the database enforces membership in an external ValueSet. No terminology lookup occurs. A model-level `mapping` entry (`identity`, optional `uri`, `name`, `comment`; not `sql`) declares an identity that column `mapping` entries can then use, e.g. to record a column's path in an external reference model. A column mapping with an undeclared identity is rejected.
 
+An annotation may also add a **foreign key that references another logical model**. This is optional, and it is the one extension an annotation can add. The second entry in `annotations.json` gives the `visit_totals` view a key to `patient`, which a view cannot declare itself:
+
+```json
+{
+  "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+  "extension": [
+    { "url": "target", "valueCanonical": "https://example.org/sql/StructureDefinition/patient" },
+    { "url": "column", "extension": [{ "url": "source", "valueString": "patient_id" }] }
+  ]
+}
+```
+
+`target` is the canonical of the referenced model. Each `column` pairs a `source` column with an optional `target` column; when every target is omitted the key resolves to the target's primary key. The column keeps its primitive type: the reference lives on the model-level key, which is why the extension is complex. A local target is checked and gains `target-table`; an external canonical is kept as written. An annotated key carries no `id` or actions, because nothing enforces it, and like a declared key it never drives a join. The playground's element tree marks the column `FK` and links to the target model, so the schema can be traversed. See [Optional references](docs/index.html#references).
+
 [relational-tables.json](examples/relational-tables.json) maps `https://example.org/clinic/StructureDefinition/person|1` to the local `patient` table. No file path, attachment or SQL expression is a table selector. An entry can precede its model; existing artifacts are checked at startup, later writes and context replacements before use. Every scalar leaf must match one distinct declared physical column (SQLite identifier comparison), primitive and integer-width policy. SQLite type annotations, when supplied, must agree with declared storage including type parameters; familiar synonyms such as `INT`/`INTEGER` are accepted. The checked subset can omit physical columns. Uploading the same model without the operator mapping, or another version, does not bind it. In the API, pass decoded `annotations` to `createLogicalModels` / `createApp`, and decoded `relational tables` to `createApp` only.
 
 ### openEHR example
@@ -114,7 +129,7 @@ npm start -- --database .\.data\demo.sqlite --annotations .\examples\annotations
 
 ### OMOP CDM example
 
-[examples/omop](examples/omop/README.md) documents an OMOP CDM v5.4 database with Athena vocabularies from the OHDSI CDM specification. The multi-GB database stays in `.data/OMOP.db` and is not copied. Each column gets a label, the CDM definition, ETL conventions, CDM datatype and foreign-key facts, notes on how this database stores the value, and a mapping to its CDM field. Each table also gets one ViewDefinition. `npm run omop:generate` regenerates them. The tests fail if they are stale, and skip when the database is absent.
+[examples/omop](examples/omop/README.md) documents an OMOP CDM v5.4 database with Athena vocabularies from the OHDSI CDM specification. The multi-GB database stays in `.data/OMOP.db` and is not copied. Each column gets a label, the CDM definition, ETL conventions, CDM datatype and foreign-key facts, notes on how this database stores the value, and a mapping to its CDM field. The database declares no foreign keys, so each CDM foreign key whose target table is present is authored as a reference to that table's model. Each table also gets one ViewDefinition. `npm run omop:generate` regenerates them. The tests fail if they are stale, and skip when the database is absent.
 
 ### Curated clinic model
 

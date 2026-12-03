@@ -131,6 +131,23 @@ test("logical models render an IG-style element tree that links to local base de
   assert.equal(ui.node("artifact-tree").textContent, "");
 });
 
+test("a foreign key that names its target model lets the element tree traverse the schema", async (t) => {
+  const ui = await uiFixture(t);
+  ui.choose("table:visit");
+  await ui.wait(() => ui.node("table-title").textContent === "visit");
+  ui.click("table-show-model");
+  await ui.wait(() => !ui.node("artifact-tree-section").hidden);
+  const row = [...ui.node("artifact-tree").querySelectorAll("tbody tr")].find((r) => r.querySelector(".tree-label-name")?.textContent === "patient_id")!;
+  assert.match(row.querySelector(".tree-flags")!.textContent, /FK/);
+  assert.deepEqual([...row.querySelectorAll("td")].slice(2, 4).map((c) => c.textContent.trim()), ["1..1", "integer64"]);
+  assert.match(row.querySelector(".tree-desc")!.textContent, /References: patient\.id/);
+  const target = row.querySelector(".tree-desc button");
+  assert.ok(target instanceof ui.window.HTMLButtonElement);
+  target.click();
+  await ui.wait(() => ui.node("artifact-kind").textContent === "StructureDefinition/patient");
+  assert.doesNotMatch(ui.node("artifact-tree").textContent, /References:/);
+});
+
 test("Describe result and Operation profile inspect saved and unsaved subjects without input values, runs or saves", async (t) => {
   const calls: { path: string; method: string; body?: string }[] = [];
   const ui = await uiFixture(t, async (path, init) => { calls.push({ path, method: init?.method ?? "GET", ...(init?.body ? { body: String(init.body) } : {}) }); });

@@ -164,6 +164,67 @@ export function relationalTableBase(): Artifact {
   };
 }
 
+/** Source columns plus unversioned target model: two keys with the same identity describe the same relationship. */
+function foreignKeyIdentity(key: FhirObject): Json {
+  const parts = array(key.extension ?? [], "foreign-key").map((p) => object(p));
+  return [
+    String(parts.find((p) => p.url === "target")?.valueCanonical ?? "").split("|")[0]!,
+    ...parts.filter((p) => p.url === "column").map((p) => sqliteNameKey(String(extension(p, "source")?.valueString ?? ""))),
+  ];
+}
+
+/**
+ * An authored foreign key: a reference to another logical model that the DDL does not declare.
+ * It names the target by canonical and pairs columns in order. Returns the normalized extension
+ * (physical column names, like schema-derived keys), or undefined when it is malformed. It carries
+ * no `id` or actions: nothing enforces it, and it never drives a join.
+ */
+function authoredForeignKey(x: FhirObject, source: RelationalTableBinding, bindings: RelationalTableBinding[]): FhirObject | undefined {
+  const record = (v: Json | undefined): FhirObject | undefined => v && typeof v === "object" && !Array.isArray(v) ? v : undefined;
+  const parts = Array.isArray(x.extension) ? x.extension.map(record) : [];
+  if (Object.keys(x).some((k) => k !== "url" && k !== "extension") || parts.some((p) => !p)) return undefined;
+  const named = (owner: (FhirObject | undefined)[], url: string) => owner.filter((p) => p!.url === url) as FhirObject[];
+  const [target, ...extra] = named(parts, "target"), pairs = named(parts, "column");
+  const canonical = target?.valueCanonical;
+  if (!target || extra.length || !pairs.length || parts.length !== pairs.length + 1 || Object.keys(target).length !== 2 ||
+    typeof canonical !== "string" || !/^https?:\/\/[^|?#\s]+(?:\|[^|\s]+)?$/.test(canonical) || !URL.canParse(canonical.split("|")[0]!)) return undefined;
+  const [url, version] = canonical.split("|");
+  const local = bindings.find((b) => b.model.url === url && (version === undefined || b.model.version === version));
+  // Accepts the element name or the physical name; records the physical name.
+  const physical = (binding: RelationalTableBinding, name: Json | undefined) => typeof name !== "string" ? undefined :
+    binding.columns.get(name) ?? [...binding.columns.values()].find((c) => sqliteNameKey(c) === sqliteNameKey(name));
+  const sources: string[] = [], targets: (string | undefined)[] = [];
+  for (const pair of pairs) {
+    const inner = Array.isArray(pair.extension) ? pair.extension.map(record) : [];
+    const from = named(inner, "source"), to = named(inner, "target");
+    if (Object.keys(pair).length !== 2 || inner.some((p) => !p || Object.keys(p).length !== 2) || from.length !== 1 || to.length > 1 ||
+      inner.length !== 1 + to.length || (to.length && (typeof to[0]!.valueString !== "string" || !to[0]!.valueString))) return undefined;
+    const column = physical(source, from[0]!.valueString);
+    if (column === undefined || sources.includes(column)) return undefined;
+    sources.push(column);
+    targets.push(to.length ? String(to[0]!.valueString) : undefined);
+  }
+  if (targets.some((t) => t === undefined) && targets.some((t) => t !== undefined)) return undefined;
+  let resolved = targets;
+  if (local) {
+    // Like an omitted REFERENCES column list, omitted targets resolve to the target's ordered primary key.
+    const key = relationalTableColumns(local.model).filter((c) => c.primaryKeyPosition !== undefined)
+      .sort((a, b) => a.primaryKeyPosition! - b.primaryKeyPosition!).map((c) => c.physicalName);
+    resolved = targets[0] === undefined ? (key.length === sources.length ? key : []) : targets.map((t) => physical(local, t));
+    if (resolved.length !== sources.length || resolved.some((t) => t === undefined) || new Set(resolved).size !== resolved.length) return undefined;
+  }
+  return {
+    url: `${EXT}/foreign-key`,
+    extension: [
+      ...(local ? [{ url: "target-table", valueString: local.table }] : []),
+      { url: "target", valueCanonical: canonical },
+      ...sources.map((s, i) => ({
+        url: "column", extension: [{ url: "source", valueString: s }, ...(resolved[i] !== undefined ? [{ url: "target", valueString: resolved[i]! }] : [])],
+      })),
+    ],
+  };
+}
+
 function mergeAnnotations(bindings: RelationalTableBinding[], overlays: FhirObject[]) {
   const written = new Map<FhirObject, Map<string, Json>>();
   const touched = new Set<Artifact>();
@@ -207,7 +268,14 @@ function mergeAnnotations(bindings: RelationalTableBinding[], overlays: FhirObje
               Object.keys(x).every((k) => ["url", "valueString"].includes(k))) continue;
             if (level === "model" && x.valueBoolean === false && [`${EXT}/sqlite-strict`, `${EXT}/sqlite-without-rowid`].includes(String(x.url)) &&
               Object.keys(x).length === 2 && !extension(target, String(x.url))) continue;
-            if (!array(target.extension, key).some((e) => isDeepStrictEqual(e, x))) invalid(key);
+            if (array(target.extension, key).some((e) => isDeepStrictEqual(e, x))) continue;
+            // The one extension an annotation may add: a reference to another logical model.
+            const reference = level === "model" && x.url === `${EXT}/foreign-key` ? authoredForeignKey(x, matches[0]!, bindings) : undefined;
+            if (!reference) invalid(key);
+            const same = array(target.extension, key).map((e) => object(e)).find((e) => e.url === reference!.url &&
+              isDeepStrictEqual(foreignKeyIdentity(e), foreignKeyIdentity(reference!)));
+            if (same === undefined) target.extension = [...array(target.extension, key), reference!];
+            else if (!isDeepStrictEqual(same, reference)) invalid(key);
           }
           continue;
         }

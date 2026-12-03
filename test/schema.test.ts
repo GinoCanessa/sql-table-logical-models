@@ -224,3 +224,45 @@ test("type hints retain SQLite affinity precedence and flag untyped columns", ()
   assert.equal(sqliteType("BLOB").fhir, "base64Binary");
   assert.ok(sqliteType("").warning);
 });
+
+test("an annotation can add a foreign key that references another logical model", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(`CREATE TABLE parent(a TEXT, b INTEGER, PRIMARY KEY(a,b));
+      CREATE TABLE solo(id INTEGER PRIMARY KEY);
+      CREATE TABLE child("x-1" TEXT, y INTEGER, p INTEGER REFERENCES solo, q INTEGER);`);
+    const schema = new SqliteSchemaReader(db).readSchema();
+    const base = "https://example.org/sql/StructureDefinition";
+    const pair = (source: string, target?: string) => ({ url: "column", extension: [
+      { url: "source", valueString: source }, ...(target ? [{ url: "target", valueString: target }] : [])] });
+    const key = (target: string, ...columns: FhirObject[]) => ({ url: `${EXT}/foreign-key`, extension: [{ url: "target", valueCanonical: target }, ...columns] });
+    const derive = (...keys: FhirObject[]) => createLogicalModels(schema, { annotations: [{ url: `${base}/child`, extension: keys }] })
+      .resources.find((r) => r.name === "child")!;
+    const keys = (model: Artifact) => array(model.extension, "extension").map((e) => object(e)).filter((e) => e.url === `${EXT}/foreign-key`);
+
+    // Omitted target columns resolve to the target's ordered primary key; names are recorded as physical names.
+    const model = derive(key(`${base}/parent`, pair("x-1"), pair("y")), key(`${base}/solo`, pair("Q", "ID")),
+      key("https://example.org/other/StructureDefinition/elsewhere|2.0", pair("q", "code")));
+    const [declared, composite, single, external] = keys(model);
+    assert.equal(extension(declared!, "id")?.valueInteger, 0);
+    assert.deepEqual(composite, { url: `${EXT}/foreign-key`, extension: [
+      { url: "target-table", valueString: "parent" }, { url: "target", valueCanonical: `${base}/parent` }, pair("x-1", "a"), pair("y", "b")] });
+    assert.deepEqual(single!.extension, [{ url: "target-table", valueString: "solo" }, { url: "target", valueCanonical: `${base}/solo` }, pair("q", "id")]);
+    // A model outside this schema is kept as written: nothing here can check it.
+    assert.deepEqual(external!.extension, [{ url: "target", valueCanonical: "https://example.org/other/StructureDefinition/elsewhere|2.0" }, pair("q", "code")]);
+    // The columns keep their primitive types, and a repeated identical key is not duplicated.
+    assert.deepEqual(elements(model).slice(1).map((e) => object(array(e.type, "type")[0]).code), ["string", "integer64", "integer64", "integer64"]);
+    assert.equal(keys(derive(key(`${base}/solo`, pair("q")), key(`${base}/solo`, pair("q", "id")))).length, 2);
+
+    for (const [i, invalid] of [
+      key(`${base}/solo`, pair("missing")), key(`${base}/solo`, pair("q", "missing")), key(`${base}/parent`, pair("q")),
+      key(`${base}/parent`, pair("x-1", "a"), pair("y")), key(`${base}/solo`), key("relative", pair("q")),
+      { url: `${EXT}/foreign-key`, extension: [pair("q")] },
+      { url: `${EXT}/foreign-key`, extension: [{ url: "id", valueInteger: 7 }, { url: "target", valueCanonical: `${base}/solo` }, pair("q")] },
+      key(`${base}/solo`, pair("p")), // the DDL already declares p → solo
+      { url: `${EXT}/unique-key`, extension: [{ url: "column", valueString: "q" }] },
+    ].entries()) assert.throws(() => derive(invalid), /Invalid or contradictory annotation/, `invalid key ${i}`);
+    assert.throws(() => createLogicalModels(schema, { annotations: [{ url: `${base}/child`, differential: { element: [
+      { path: "child.q", extension: [key(`${base}/solo`, pair("q"))] }] } }] }), /Invalid or contradictory annotation/);
+  } finally { db.close(); }
+});

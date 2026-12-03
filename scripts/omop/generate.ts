@@ -169,9 +169,22 @@ export function generate(database: string, mappingValue: unknown, defs: Definiti
       column, text: columnText(`${relationalTable.name}.${column.name}`, column, t.columns?.[column.name], spec.fields[column.name], release, relationalTable.name, notes),
     }));
     const mapped = columns.some((c) => c.text.map);
+    // The CDM documents its foreign keys; this database's DDL may not declare them. Author each one
+    // as a reference to the target table's logical model, so the schema can be traversed.
+    const references: FhirObject[] = [];
+    for (const column of relationalTable.columns) {
+      const fk = spec.fields[column.name]?.foreignKey;
+      const target = fk && base.bindings.find((b) => b.table.toLowerCase() === fk.table);
+      const targetColumn = target && schema.relationalTables.find((r) => r.name === target.table)!.columns.find((c) => c.name.toLowerCase() === fk.field);
+      if (!target || !targetColumn || relationalTable.foreignKeys.some((k) => k.columns.includes(column.name))) continue;
+      references.push({ url: `${EXT}/foreign-key`, extension: [
+        { url: "target", valueCanonical: target.model.url! },
+        { url: "column", extension: [{ url: "source", valueString: column.name }, { url: "target", valueString: targetColumn.name }] },
+      ] });
+    }
     annotations.push({
       resourceType: "StructureDefinition",
-      extension: [{ url: `${EXT}/sql-name`, valueString: relationalTable.name }],
+      extension: [{ url: `${EXT}/sql-name`, valueString: relationalTable.name }, ...references],
       title: t.title,
       description: table.description,
       copyright: copyright(defs),

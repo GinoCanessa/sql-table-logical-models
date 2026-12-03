@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { array, object } from "../src/fhir.js";
+import { EXT, array, object } from "../src/fhir.js";
 import type { FhirObject } from "../src/fhir.js";
 import { createLogicalModels } from "../src/models.js";
 import { readSqliteSchema } from "../src/schema.js";
@@ -79,6 +79,12 @@ test("every OMOP column is documented and mapped to its CDM field", { skip }, ()
   const person = leaves(models.find((m) => m.name === "person")!);
   const gender = person.find((e) => e.path === "person.gender_concept_id")!;
   assert.match(String(gender.comment), /References `concept\.concept_id` \(domain `Gender`\)\.[\s\S]*ETL conventions: /);
+  // The CDM's foreign keys are authored as references to the target table's model: this database declares none.
+  const references = array(models.find((m) => m.name === "person")!.extension, "extension").map((e) => object(e)).filter((e) => e.url === `${EXT}/foreign-key`);
+  assert.deepEqual(references.find((r) => JSON.stringify(r).includes('"gender_concept_id"'))!.extension, [
+    { url: "target-table", valueString: "concept" }, { url: "target", valueCanonical: `${base}/StructureDefinition/concept` },
+    { url: "column", extension: [{ url: "source", valueString: "gender_concept_id" }, { url: "target", valueString: "concept_id" }] },
+  ]);
   const personId = person.find((e) => e.path === "person.person_id")!;
   assert.equal(personId.definition, "A unique identifier for each Person.");
   assert.match(String(personId.comment), /User guidance: It is assumed that every person/);

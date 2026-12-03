@@ -11,7 +11,7 @@ The database structure used today is created by `OMOP_Database_Create.py` from [
 | `.data/OMOP.db` | input (not committed) | CDM v5.4 tables (empty apart from `cdm_source`) and an Athena vocabulary load (`concept`, `concept_relationship`, `concept_ancestor`, …). |
 | `mapping.json` | **curated** | Table titles, the CDM release per table, shared storage notes, and per-column overrides: short labels, authored definitions, comments. |
 | `cdm-definitions.json` | generated (extract) | Table and field definitions for the mapped tables from the OHDSI specification CSVs, pinned to release tags. |
-| `annotations.json` | generated | Operator annotations for `derive`/`serve --annotations`. |
+| `annotations.json` | generated | Operator annotations for `derive`/`serve --annotations`. Includes one `foreign-key` reference per CDM foreign key whose target table is in the database (the DDL declares none), so the element tree can follow a column to the model it references. |
 | `viewdefinitions.json` | generated | One flat ViewDefinition per table (a Bundle), with column descriptions. |
 
 Only `mapping.json` is edited by hand. The tests fail if the generated files are stale or the mapping and definitions no longer cover the database. They skip when the database is absent. Set `OMOP_DATABASE` to test against another copy.

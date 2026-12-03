@@ -15,6 +15,7 @@ const PRIMITIVES = new Set(["base64Binary", "boolean", "canonical", "code", "dat
 const SQL_TYPE = "/StructureDefinition/sql-type";
 const PRIMARY_KEY = "/StructureDefinition/primary-key-position";
 const SQL_NAME = "/StructureDefinition/sql-name";
+const FOREIGN_KEY = "/StructureDefinition/foreign-key";
 const INDENT = 18;
 
 function record(value: unknown): value is FhirObject {
@@ -110,6 +111,19 @@ export function renderElementTree(doc: Document, structure: FhirObject, resolve:
     return link(`${spec}/datatypes.html#${code}`, code);
   };
 
+  // Model-level foreign keys, read once: each pairs physical column names and may name the target model.
+  const foreignKeys = list(structure.extension).filter((x) => typeof x.url === "string" && x.url.endsWith(FOREIGN_KEY)).map((x) => {
+    const parts = list(x.extension);
+    const part = (owner: FhirObject[], url: string, value: string) => str(owner.find((p) => p.url === url)?.[value]);
+    return {
+      target: part(parts, "target", "valueCanonical"), table: part(parts, "target-table", "valueString"),
+      declared: parts.some((p) => p.url === "id"),
+      columns: parts.filter((p) => p.url === "column").map((p) => ({
+        source: part(list(p.extension), "source", "valueString") ?? "", target: part(list(p.extension), "target", "valueString"),
+      })),
+    };
+  });
+
   const table = h("table");
   const caption = h("caption", undefined, `${String(structure.name ?? structure.id ?? "Structure")}: ${view.toLowerCase()} element tree`);
   const head = h("thead");
@@ -179,6 +193,9 @@ export function renderElementTree(doc: Document, structure: FhirObject, resolve:
     if (list(e.constraint).length || list(e.condition).length) flag(flags, "I", "Has invariants or is affected by them");
     const keyPosition = extensionValue(e, PRIMARY_KEY);
     if (typeof keyPosition === "number") flag(flags, `PK${keyPosition > 1 ? keyPosition : ""}`, `Primary key column (position ${keyPosition})`);
+    const physicalName = (typeof extensionValue(e, SQL_NAME) === "string" ? String(extensionValue(e, SQL_NAME)) : node.name).toLowerCase();
+    const references = depth === 0 ? [] : foreignKeys.flatMap((key) => key.columns.filter((c) => c.source.toLowerCase() === physicalName).map((c) => ({ key, column: c })));
+    if (references.length) flag(flags, "FK", "Foreign key column: references another table");
 
     const card = h("td", "tree-card", e.min !== undefined || e.max !== undefined ? `${e.min ?? ""}..${e.max ?? ""}` : "");
 
@@ -211,6 +228,12 @@ export function renderElementTree(doc: Document, structure: FhirObject, resolve:
         .map((x) => str(list(x.extension).find((p) => p.url === "type")?.valueString))),
     ].filter((v): v is string => !!v);
     if (sqlTypes.length) line(desc, "SQL type", h("code", undefined, [...new Set(sqlTypes)].join(", ")));
+    for (const { key, column } of references) {
+      // A key that names its target model is traversable; one that only names a table is shown as text.
+      const to = key.target ? canonicalRef(key.target) : h("code", undefined, key.table ?? "?");
+      line(desc, "References", to, ...(column.target ? [".", h("code", undefined, column.target)] : []),
+        ...(key.declared ? [] : [h("span", "tree-note", " (annotated, not declared in the DDL)")]));
+    }
     if (typeof e.maxLength === "number") line(desc, "Max length", String(e.maxLength));
     for (const [key, value] of Object.entries(e)) {
       const match = /^(fixed|pattern|minValue|maxValue|defaultValue)[A-Z]/.exec(key);
@@ -256,7 +279,7 @@ export function renderElementTree(doc: Document, structure: FhirObject, resolve:
   scroll.append(table);
   container.append(scroll);
   const legend = h("p", "help tree-legend");
-  legend.textContent = `${view} view. Flags: I invariants, PK primary key column, S must support, Σ summary, ?! modifier. Hover a constraint to see its FHIRPath.`;
+  legend.textContent = `${view} view. Flags: I invariants, PK primary key column, FK foreign key column, S must support, Σ summary, ?! modifier. Hover a constraint to see its FHIRPath.`;
   container.append(legend);
   return container;
 }

@@ -19,5 +19,19 @@
         }
       ]
     }
+  },
+  {
+    "resourceType": "StructureDefinition",
+    "extension": [
+      { "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name", "valueString": "visit_totals" },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          { "url": "target", "valueCanonical": "https://example.org/sql/StructureDefinition/patient" },
+          { "url": "column", "extension": [{ "url": "source", "valueString": "patient_id" }] }
+        ]
+      }
+    ],
+    "description": "Visit count and total cost per patient."
   }
 ]

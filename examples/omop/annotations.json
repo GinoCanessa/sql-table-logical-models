@@ -5,6 +5,50 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "care_site"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "place_of_service_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/location"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "location_id"
+              },
+              {
+                "url": "target",
+                "valueString": "location_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Care Site",
@@ -105,6 +149,28 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "cdm_source"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "cdm_version_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP CDM Source",
@@ -341,6 +407,72 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "concept"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/domain"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "domain_id"
+              },
+              {
+                "url": "target",
+                "valueString": "domain_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/vocabulary"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "vocabulary_id"
+              },
+              {
+                "url": "target",
+                "valueString": "vocabulary_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-concept-class-976e657e67bf4cc4"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "concept_class_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_class_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Concept",
@@ -489,6 +621,50 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "concept_ancestor"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "ancestor_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "descendant_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Concept Ancestor",
@@ -565,6 +741,28 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "concept_class"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "concept_class_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Concept Class",
@@ -629,6 +827,28 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "concept_metadata"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Concept Metadata",
@@ -693,6 +913,72 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "concept_relationship"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "concept_id_1"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "concept_id_2"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/relationship"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "relationship_id"
+              },
+              {
+                "url": "target",
+                "valueString": "relationship_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Concept Relationship",
@@ -793,6 +1079,72 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "concept_relationship_metadata"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "concept_id_1"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "concept_id_2"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/relationship"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "relationship_id"
+              },
+              {
+                "url": "target",
+                "valueString": "relationship_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Concept Relationship Metadata",
@@ -941,6 +1293,50 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "concept_synonym"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "language_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Concept Synonym",
@@ -1005,6 +1401,50 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "condition_era"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "condition_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Condition Era",
@@ -1105,6 +1545,182 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "condition_occurrence"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "condition_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "condition_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "condition_status_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "condition_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Condition Occurrence",
@@ -1325,6 +1941,116 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "cost"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/domain"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "cost_domain_id"
+              },
+              {
+                "url": "target",
+                "valueString": "domain_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "cost_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "currency_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "revenue_code_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "drg_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Cost",
@@ -1617,6 +2343,94 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "death"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "death_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "cause_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "cause_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Death",
@@ -1729,6 +2543,204 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "device_exposure"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "device_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "device_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "device_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "unit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "unit_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Device Exposure",
@@ -1985,6 +2997,28 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "domain"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "domain_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Domain",
@@ -2049,6 +3083,72 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "dose_era"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "drug_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "unit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Dose Era",
@@ -2161,6 +3261,50 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "drug_era"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "drug_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Drug Era",
@@ -2273,6 +3417,182 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "drug_exposure"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "drug_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "drug_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "route_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "drug_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Drug Exposure",
@@ -2577,6 +3897,116 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "drug_strength"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "drug_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "ingredient_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "amount_unit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "numerator_unit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "denominator_unit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Drug Strength",
@@ -2749,6 +4179,138 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "episode"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "episode_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/episode"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "episode_parent_id"
+              },
+              {
+                "url": "target",
+                "valueString": "episode_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "episode_object_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "episode_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "episode_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Episode",
@@ -2933,6 +4495,50 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "episode_event"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/episode"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "episode_id"
+              },
+              {
+                "url": "target",
+                "valueString": "episode_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "episode_event_field_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Episode Event",
@@ -2997,6 +4603,72 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "fact_relationship"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "domain_concept_id_1"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "domain_concept_id_2"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "relationship_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Fact Relationship",
@@ -3085,6 +4757,28 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "location"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "country_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Location",
@@ -3257,6 +4951,270 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "measurement"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "measurement_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "measurement_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "operator_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "value_as_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "unit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "measurement_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "unit_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "meas_event_field_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Measurement",
@@ -3561,6 +5519,72 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "metadata"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "metadata_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "metadata_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "value_as_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Metadata",
@@ -3697,6 +5721,204 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "note"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "note_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "note_class_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "encoding_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "language_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "note_event_field_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Note",
@@ -3917,6 +6139,94 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "note_nlp"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/note"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "note_id"
+              },
+              {
+                "url": "target",
+                "valueString": "note_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "section_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "note_nlp_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "note_nlp_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Note NLP",
@@ -4113,6 +6423,248 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "observation"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "observation_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "observation_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "value_as_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "qualifier_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "unit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "observation_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "obs_event_field_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Observation",
@@ -4393,6 +6945,50 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "observation_period"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "period_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Observation Period",
@@ -4481,6 +7077,50 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "pack_content"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "pack_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "drug_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Pack Content",
@@ -4557,6 +7197,204 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "payer_plan_period"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "payer_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "payer_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "plan_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "plan_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "sponsor_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "sponsor_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "stop_reason_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "stop_reason_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Payer Plan Period",
@@ -4789,6 +7627,204 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "person"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "gender_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "race_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "ethnicity_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/location"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "location_id"
+              },
+              {
+                "url": "target",
+                "valueString": "location_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-care-site-1b2e6f27f61b16ec"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "care_site_id"
+              },
+              {
+                "url": "target",
+                "valueString": "care_site_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "gender_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "race_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "ethnicity_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Person",
@@ -5033,6 +8069,182 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "procedure_occurrence"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "procedure_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "procedure_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "modifier_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "procedure_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Procedure Occurrence",
@@ -5253,6 +8465,116 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "provider"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "specialty_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-care-site-1b2e6f27f61b16ec"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "care_site_id"
+              },
+              {
+                "url": "target",
+                "valueString": "care_site_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "gender_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "specialty_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "gender_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Provider",
@@ -5437,6 +8759,28 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "relationship"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "relationship_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Relationship",
@@ -5537,6 +8881,72 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "source_to_concept_map"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "target_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/vocabulary"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "target_vocabulary_id"
+              },
+              {
+                "url": "target",
+                "valueString": "vocabulary_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Source To Concept Map",
@@ -5673,6 +9083,138 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "specimen"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "specimen_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "specimen_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "unit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "anatomic_site_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "disease_status_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Specimen",
@@ -5881,6 +9423,248 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "visit_detail"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-care-site-1b2e6f27f61b16ec"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "care_site_id"
+              },
+              {
+                "url": "target",
+                "valueString": "care_site_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_detail_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "admitted_from_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "discharged_to_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "preceding_visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-detail-41bb8c9ab22d2f12"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "parent_visit_detail_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_detail_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Visit Detail",
@@ -6137,6 +9921,204 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "visit_occurrence"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/person"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "person_id"
+              },
+              {
+                "url": "target",
+                "valueString": "person_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_type_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/provider"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "provider_id"
+              },
+              {
+                "url": "target",
+                "valueString": "provider_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-care-site-1b2e6f27f61b16ec"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "care_site_id"
+              },
+              {
+                "url": "target",
+                "valueString": "care_site_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "visit_source_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "admitted_from_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "discharged_to_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/table-visit-occurrence-9f0f3b0ef8ca4675"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "preceding_visit_occurrence_id"
+              },
+              {
+                "url": "target",
+                "valueString": "visit_occurrence_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Visit Occurrence",
@@ -6369,6 +10351,28 @@
       {
         "url": "https://example.org/sql-table-logical-models/StructureDefinition/sql-name",
         "valueString": "vocabulary"
+      },
+      {
+        "url": "https://example.org/sql-table-logical-models/StructureDefinition/foreign-key",
+        "extension": [
+          {
+            "url": "target",
+            "valueCanonical": "https://example.org/omop/StructureDefinition/concept"
+          },
+          {
+            "url": "column",
+            "extension": [
+              {
+                "url": "source",
+                "valueString": "vocabulary_concept_id"
+              },
+              {
+                "url": "target",
+                "valueString": "concept_id"
+              }
+            ]
+          }
+        ]
       }
     ],
     "title": "OMOP Vocabulary",
